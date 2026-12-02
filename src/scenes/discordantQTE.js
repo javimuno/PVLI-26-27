@@ -10,12 +10,11 @@ export default class DiscordantQte extends Phaser.Scene{
     }
 
     create() {
-        this.superado = false;
+        this.calidad = false;
         // Contador inicial
         this.timeleft = this.time.delayedCall(8000, () => {
-            console.log("Fallo");
-            this.scene.start('combat');
-            this.finalizar(this.superado);
+            this.scene.stop;
+            this.finalizar(this.calidad);
         })
 
         //Lectura de opcionesDiscord.txt
@@ -71,7 +70,7 @@ export default class DiscordantQte extends Phaser.Scene{
             if(this.acierto == 1){
             this.textoCorrecto.setText('Acertaste');
             this.fin = true;
-            this.superado = true;
+            this.calidad = true;
             }else if(this.timeOnScreen > 0.1 && this.acierto != 2){
             this.timeOnScreen -= dt / 1000;
             this.insideBar.width -= dt / 10;
@@ -84,7 +83,7 @@ export default class DiscordantQte extends Phaser.Scene{
         }else { //Finaliza la escena
             this.timeleft = this.time.delayedCall(1000, () => {
             this.scene.stop();
-            this.finalizar(this.superado);
+            this.finalizar(this.calidad);
             })
         } 
     }

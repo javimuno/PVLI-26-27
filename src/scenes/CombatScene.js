@@ -221,6 +221,21 @@ accionJugador(indice) {
     this.scene.pause();
     return;
     }
+    else if(ataque.familia === 'Mirada') {
+        this.scene.launch('barQTE', 
+        {
+            dificultad: ataque.dificultad,
+
+            finalizar: (calidad) => {
+                this.scene.resume();
+                this.resolverAtaqueJugador(indice, calidad);
+            }
+        }
+    );
+
+    this.scene.pause();
+    return;
+    }
 
     //de momento simula el QTE del jugador hasta que los tengamos que así podía probarlo
     let calidad = this.calidadPrueba;
@@ -513,35 +528,34 @@ accionProteccion() {
     }
 
     this.scene.launch('discord', 
-        {
-            finalizar: (calidad) => {
-                this.scene.resume();
-                let aceptado = this.combate.usarProteccion(calidad);
+        { 
+            finalizar: (acierto) => {
+            this.scene.resume();
+            let aceptado = this.combate.usarProteccion(acierto);
+
+            if (!aceptado) {
+                return;
+            }
+
+            if (acierto) {
+                this.textoAccionJugador.setText(
+                    'Defensa: acierto. Bloqueo preparado.'
+                );
+            }
+            else {
+                this.textoAccionJugador.setText(
+                    'Defensa: fallo. Carga consumida.'
+                );
+            }
+
+            this.textoAccionEnemigo.setText('');
+            this.actualizarPantalla();
+
+            this.time.delayedCall(800, this.accionEnemigo, [], this);
             }
         }
     );
     this.scene.pause();
-    return;
-
-    if (!aceptado) {
-        return;
-    }
-
-    if (acierto) {
-        this.textoAccionJugador.setText(
-            'Defensa simulada: acierto. Bloqueo preparado.'
-        );
-    }
-    else {
-        this.textoAccionJugador.setText(
-            'Defensa simulada: fallo. Carga consumida.'
-        );
-    }
-
-    this.textoAccionEnemigo.setText('');
-    this.actualizarPantalla();
-
-    this.time.delayedCall(800, this.accionEnemigo, [], this);
 }
 
 cambiarDefensaPrueba() {
