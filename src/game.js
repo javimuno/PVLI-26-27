@@ -32,7 +32,7 @@ let config = {
     },
 
     //nombre de nuestra primera escena
-    scene: [MainMenu, BarQTE, MiniMap, DiscordantQte, CombatScene, CopyQTE,AuraCarcassonealQTE], 
+    scene: [MainMenu, CombatScene, BarQTE, MiniMap, DiscordantQte, CopyQTE,AuraCarcassonealQTE], 
     //fisicas del ejemplo
     physics: {  
         default: 'arcade', //Tenemos físicas simple, arcade

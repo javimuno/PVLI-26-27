@@ -10,6 +10,7 @@ export default class MiniMap extends Phaser.Scene{
     //inicializacion de escenas
     init (data){
         this.progress = data.progress;
+        console.log(this.progress)
     }
     //carga de imagenes, sonidos y recursos
     preload(){
@@ -26,13 +27,13 @@ export default class MiniMap extends Phaser.Scene{
         this.levelPad1 = new LevelPad(this, 172, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad1, (PlayerMap, LevelPad) =>{
-            this.levelPad1.NextLevel('discord') //LLama al método del tipo consumible
+            this.levelPad1.NextLevel('combat', this.progress) //LLama al método del tipo consumible
         });
 
         this.levelPad2 = new LevelPad(this, 344, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad2, (PlayerMap, LevelPad) =>{
-            this.levelPad2.NextLevel('discord') //LLama al método del tipo consumible
+            this.levelPad2.NextLevel('copyQTE', this.progress) //LLama al método del tipo consumible
         });
     }
 
