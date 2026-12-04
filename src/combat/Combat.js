@@ -4,13 +4,13 @@ import sorteoCalidad from "./quality.js";
 import actualizarFavorPublico from './favorPublico.js';
 export default class Combat {
 
-    constructor(auraMaximaJugador=100,auraMaximaEnemigo=20,nivelActual=0,turnoInicial='jugador'){
+    constructor(auraMaximaJugador = 100, auraMaximaEnemigo = 20, nivelActual = 0, turnoInicial = 'jugador') {
         this.nivelActual = nivelActual;
-        this.auraMaximaJugador =auraMaximaJugador;
-        this.auraMaximaEnemigo =auraMaximaEnemigo;
+        this.auraMaximaJugador = auraMaximaJugador;
+        this.auraMaximaEnemigo = auraMaximaEnemigo;
         this.auraJugador = this.auraMaximaJugador;
         this.auraEnemigo = this.auraMaximaEnemigo;
-        this.turno=turnoInicial;
+        this.turno = turnoInicial;
         this.resultado = null;
         this.ultimaAccion = null; //para mostrarla
         this.marcaEnemigo = null;
@@ -18,9 +18,9 @@ export default class Combat {
         this.venenoPendiente = false;
         this.danioVenenoTurno = 0;
         this.contadorEnemigo = 0;
-        this.rachaPerfectos=0;
-        this.proteccionCargada=false;
-        this.proteccionActiva=false;
+        this.rachaPerfectos = 0;
+        this.proteccionCargada = false;
+        this.proteccionActiva = false;
         this.favorPublico = 0; //favor empieza neutral
 
         //variantes por familia, con la dificultad y el daño base
@@ -28,9 +28,9 @@ export default class Combat {
             generarVarianteJugador('Mirada'),
             generarVarianteJugador('Pose'),
             generarVarianteJugador('Aura')
-        ];       
+        ];
 
-         this.indiceAtaqueUsado =null; //para ver cual cambia
+        this.indiceAtaqueUsado = null; //para ver cual cambia
 
         this.ataquesEnemigo = [
             generarVariante('At.Enemigo 1'),
@@ -42,21 +42,21 @@ export default class Combat {
     }
 
     //resuelve el ataque dle jugador, devuelve true si es valido 
-    atacarEnemigo(danioBase,resultadoQTE='perfecto',elemento = null) {
+    atacarEnemigo(danioBase, resultadoQTE = 'perfecto', elemento = null) {
 
-        if(this.resultado!== null){
+        if (this.resultado !== null) {
             return false;
         }
         //console.log('Ataque del jugador con: ',danio,' puntos de danio');
 
-        if(this.turno!=='jugador'){
+        if (this.turno !== 'jugador') {
             return false;
         }
 
-        let danio = calcularDanioQTE(danioBase,resultadoQTE);
-        
+        let danio = calcularDanioQTE(danioBase, resultadoQTE);
+
         if (danio === null) {
-        return false;
+            return false;
         }
 
         let danioMaximo = calcularDanioQTE(danioBase, 'perfecto');
@@ -65,10 +65,10 @@ export default class Combat {
         if (elemento === 'fuego' && this.marcaEnemigo === 'fuego') {
             danioMaximo = Math.round(danioMaximo * 1.5);
 
-        // El bonus sólo se consigue si la ejecución es Perfecta.
-        if (resultadoQTE === 'perfecto') {
-            danio = Math.round(danio * 1.5);
-        }
+            // El bonus sólo se consigue si la ejecución es Perfecta.
+            if (resultadoQTE === 'perfecto') {
+                danio = Math.round(danio * 1.5);
+            }
         }
         /**FAVOR DEL PUBLICO */
         // bonus de daño si el público favorece al jugador
@@ -84,8 +84,8 @@ export default class Combat {
         let auraAnterior = this.auraEnemigo;
         this.auraEnemigo = this.auraEnemigo - danio;
 
-        if(this.auraEnemigo<0){
-            this.auraEnemigo=0;
+        if (this.auraEnemigo < 0) {
+            this.auraEnemigo = 0;
         }
 
         // resultado para mostrarlo en escena
@@ -105,39 +105,39 @@ export default class Combat {
             resultadoQTE
         );
 
-console.log('Favor del público:', this.favorPublico);
+        console.log('Favor del público:', this.favorPublico);
 
-        if(this.auraEnemigo===0){
-            this.resultado='victoria';
-        }else{
-            this.turno='enemigo';
+        if (this.auraEnemigo === 0) {
+            this.resultado = 'victoria';
+        } else {
+            this.turno = 'enemigo';
         }
 
         return true;
-        
+
     }
 
     //y este resuelve el ataque enemigo y cambia el turno si el jugador no ha perdido
     atacarJugador(danioBase, resultadoQTE = 'perfecto', ataque = null) {
 
-        if(this.resultado!== null){
+        if (this.resultado !== null) {
             return;
         }
         //console.log('Ataque enemigo con: ',danio,' puntos de danio');
 
-        if(this.turno!=='enemigo'){
+        if (this.turno !== 'enemigo') {
             return;
         }
         //salto de turno si está congelado
-        if(this.resolverCongelacion()){            
+        if (this.resolverCongelacion()) {
             return;
         }
 
-        let danio = calcularDanioQTE(danioBase,resultadoQTE);
+        let danio = calcularDanioQTE(danioBase, resultadoQTE);
 
         if (danio === null) {
             return;
-        }       
+        }
 
         /**FAVOR DEL PUBLICO -> ENEMIGO */
         let danioMaximo = calcularDanioQTE(danioBase, 'perfecto');
@@ -166,7 +166,7 @@ console.log('Favor del público:', this.favorPublico);
         this.auraJugador = this.auraJugador - danio;
 
         if (this.auraJugador < 0) {
-        this.auraJugador = 0;
+            this.auraJugador = 0;
         }
 
         // igual que en jugador guardamos accion
@@ -184,14 +184,14 @@ console.log('Favor del público:', this.favorPublico);
         };
 
         console.log('COMPROBACIÓN DAÑO ENEMIGO', {
-    favorAntes: this.favorPublico,
-    danioBase: danioBase,
-    calidad: resultadoQTE,
-    danioFinal: danio,
-    auraAnterior: auraAnterior,
-    auraRestante: this.auraJugador,
-    danioBloqueado: danioBloqueado
-});
+            favorAntes: this.favorPublico,
+            danioBase: danioBase,
+            calidad: resultadoQTE,
+            danioFinal: danio,
+            auraAnterior: auraAnterior,
+            auraRestante: this.auraJugador,
+            danioBloqueado: danioBloqueado
+        });
 
         // completa info
         if (ataque !== null) {
@@ -209,13 +209,13 @@ console.log('Favor del público:', this.favorPublico);
         console.log('Favor del público:', this.favorPublico);
 
         if (this.auraJugador === 0) {
-        this.resultado = 'derrota';
+            this.resultado = 'derrota';
         }
         else {
             this.iniciarTurnoJugador();
         }
 
-        
+
     }
 
     //usa la vriante elegida y recuerda cual ha sido para renovarla despues    
@@ -231,21 +231,21 @@ console.log('Favor del público:', this.favorPublico);
         let ataque = this.ataquesJugador[indice];
 
         //combo de estado
-        let combo= null;
+        let combo = null;
         if (resultadoQTE === 'perfecto' && this.marcaEnemigo === ataque.elemento) {
-        combo = ataque.elemento;
-}
+            combo = ataque.elemento;
+        }
 
         let aceptado = this.atacarEnemigo(
-        ataque.danioBase,
-        resultadoQTE,
-        ataque.elemento
+            ataque.danioBase,
+            resultadoQTE,
+            ataque.elemento
         );
 
         if (!aceptado) {
             return false;
         }
-        
+
         //proteccion
         this.actualizarCargaProteccion(resultadoQTE);
         this.indiceAtaqueUsado = indice;
@@ -260,13 +260,13 @@ console.log('Favor del público:', this.favorPublico);
         this.marcaEnemigo = null;
 
         //perfect de otro estado deja ese nuevo estado
-        if(resultadoQTE==='perfecto'&&combo===null){
+        if (resultadoQTE === 'perfecto' && combo === null) {
             this.marcaEnemigo = ataque.elemento;
         }
 
         //combo hielo
         if (combo === 'hielo' && this.resultado === null) {
-        this.enemigoCongelado = true;
+            this.enemigoCongelado = true;
         }
         this.ultimaAccion.danioVeneno = 0;
 
@@ -274,11 +274,11 @@ console.log('Favor del público:', this.favorPublico);
         if (combo === 'veneno' && this.resultado === null) {
             this.ultimaAccion.danioVeneno = this.aplicarDanioVeneno();
 
-        // si sigue vivo
-        if (this.resultado === null) {
-            this.venenoPendiente = true;
+            // si sigue vivo
+            if (this.resultado === null) {
+                this.venenoPendiente = true;
+            }
         }
-}
 
         return true;
     }
@@ -292,8 +292,8 @@ console.log('Favor del público:', this.favorPublico);
         let anterior =
             this.ataquesJugador[this.indiceAtaqueUsado];
 
-       this.ataquesJugador[this.indiceAtaqueUsado] =
-        generarVarianteJugador(anterior.familia, anterior.elemento);
+        this.ataquesJugador[this.indiceAtaqueUsado] =
+            generarVarianteJugador(anterior.familia, anterior.elemento);
 
         this.indiceAtaqueUsado = null;
     }
@@ -371,10 +371,10 @@ console.log('Favor del público:', this.favorPublico);
             this.intencionEnemigo = null;
             return;
         }
-         //comprobacion de si han pasado dos acciones
+        //comprobacion de si han pasado dos acciones
         if (this.contadorEnemigo === 2) {
             this.intencionEnemigo = {
-                tipo: 'sobrepensar',
+                tipo: this.tipoEspecial(),
                 danioMaximo: 0
             };
             return;
@@ -427,8 +427,28 @@ console.log('Favor del público:', this.favorPublico);
             return true;
         }
 
+        if (this.intencionEnemigo.tipo === 'romperitmo') {
+
+            this.ultimaAccion = {
+                actor: 'enemigo',
+                tipo: 'romperitmo',
+                familia: 'Romperitmo',
+                danioFinal: 0,
+                danioAplicado: 0,
+                objetivo: null
+            };
+
+            // nueva mano, veneno resuelto y ya luego la nueva carta
+            this.iniciarTurnoJugador();
+
+            // modifica la carta
+            this.ultimaAccion.objetivo = this.aplicarRomperitmo();
+
+            return true;
+        }
+
         if (this.intencionEnemigo.tipo === 'arrollo') {
-            
+
             this.ultimaAccion = {
                 actor: 'enemigo',
                 tipo: 'arrollo',
@@ -448,131 +468,156 @@ console.log('Favor del público:', this.favorPublico);
     }
 
     aplicarSobrepensar() {
-    if (this.resultado !== null) {
-        return null;
-    }
+        if (this.resultado !== null) {
+            return null;
+        }
 
-    let opciones = [];
-    let opcionesCombo = [];
+        let opciones = [];
+        let opcionesCombo = [];
 
-    for (let i = 0; i < this.ataquesJugador.length; i++) {
-        let ataque = this.ataquesJugador[i];
+        for (let i = 0; i < this.ataquesJugador.length; i++) {
+            let ataque = this.ataquesJugador[i];
 
-        if (ataque.dificultad !== 'dificil') {
-            opciones.push(i);
+            if (ataque.dificultad !== 'dificil') {
+                opciones.push(i);
 
-            if (ataque.elemento === this.marcaEnemigo) {
-                opcionesCombo.push(i);
+                if (ataque.elemento === this.marcaEnemigo) {
+                    opcionesCombo.push(i);
+                }
             }
         }
-    }
 
-    // Si podemos dificultar un combo, priorizamos esas cartas.
-    if (opcionesCombo.length > 0) {
-        opciones = opcionesCombo;
-    }
+        // Si podemos dificultar un combo, priorizamos esas cartas.
+        if (opcionesCombo.length > 0) {
+            opciones = opcionesCombo;
+        }
 
-    if (opciones.length === 0) {
-        return null;
-    }
+        if (opciones.length === 0) {
+            return null;
+        }
 
-    let posicion = Math.floor(Math.random() * opciones.length);
-    let indice = opciones[posicion];
-    let ataque = this.ataquesJugador[indice];
-    let dificultadAnterior = ataque.dificultad;
+        let posicion = Math.floor(Math.random() * opciones.length);
+        let indice = opciones[posicion];
+        let ataque = this.ataquesJugador[indice];
+        let dificultadAnterior = ataque.dificultad;
 
-    if (ataque.dificultad === 'facil') {
-        ataque.dificultad = 'media';
-    }
-    else {
-        ataque.dificultad = 'dificil';
-    }
+        if (ataque.dificultad === 'facil') {
+            ataque.dificultad = 'media';
+        }
+        else {
+            ataque.dificultad = 'dificil';
+        }
 
-    ataque.sobrepensado = true;
+        ataque.sobrepensado = true;
 
-    return {
-        familia: ataque.familia,
-        dificultadAnterior: dificultadAnterior,
-        dificultadNueva: ataque.dificultad
-    };
+        return {
+            familia: ataque.familia,
+            dificultadAnterior: dificultadAnterior,
+            dificultadNueva: ataque.dificultad
+        };
     }
 
     limpiarSobrepensar() {
-    for (let i = 0; i < this.ataquesJugador.length; i++) {
-        let ataque = this.ataquesJugador[i];
+        for (let i = 0; i < this.ataquesJugador.length; i++) {
+            let ataque = this.ataquesJugador[i];
 
-        ataque.dificultad = ataque.dificultadBase;
-        ataque.sobrepensado = false;
-    }
+            ataque.dificultad = ataque.dificultadBase;
+            ataque.sobrepensado = false;
+        }
     }
 
     //consulta si puede usarse la proteccion 
     actualizarCargaProteccion(resultadoQTE) {
-    if (resultadoQTE === 'perfecto') {
-        this.rachaPerfectos = this.rachaPerfectos + 1;
+        if (resultadoQTE === 'perfecto') {
+            this.rachaPerfectos = this.rachaPerfectos + 1;
 
-        if (this.rachaPerfectos >= 2) {
-            this.rachaPerfectos = 2;
-            this.proteccionCargada = true;
+            if (this.rachaPerfectos >= 2) {
+                this.rachaPerfectos = 2;
+                this.proteccionCargada = true;
+            }
         }
-    }
-    else {
-        this.rachaPerfectos = 0;
-    }
+        else {
+            this.rachaPerfectos = 0;
+        }
     }
 
     puedeUsarProteccion() {
-    if (this.resultado !== null || this.turno !== 'jugador') {
-        return false;
-    }
+        if (this.resultado !== null || this.turno !== 'jugador') {
+            return false;
+        }
 
-    if (this.proteccionCargada !== true || this.proteccionActiva) {
-        return false;
-    }
+        if (this.proteccionCargada !== true || this.proteccionActiva) {
+            return false;
+        }
 
-    if (this.intencionEnemigo === null) {
-        return false;
-    }
+        if (this.intencionEnemigo === null) {
+            return false;
+        }
 
-    return this.intencionEnemigo.tipo === 'ataque' &&
-        this.intencionEnemigo.danioMaximo > 0;
+        return this.intencionEnemigo.tipo === 'ataque' &&
+            this.intencionEnemigo.danioMaximo > 0;
     }
 
     usarProteccion(acierto) {
-    if (this.puedeUsarProteccion() === false) {
-        return false;
+        if (this.puedeUsarProteccion() === false) {
+            return false;
+        }
+
+        if (acierto !== true && acierto !== false) {
+            return false;
+        }
+
+        this.proteccionCargada = false;
+        this.rachaPerfectos = 0;
+        this.proteccionActiva = acierto;
+        this.marcaEnemigo = null;
+        this.indiceAtaqueUsado = null;
+
+        this.ultimaAccion = {
+            actor: 'jugador',
+            tipo: 'proteccion',
+            acierto: acierto,
+            danioFinal: 0,
+            danioAplicado: 0
+        };
+
+        this.turno = 'enemigo';
+
+        return true;
     }
 
-    if (acierto !== true && acierto !== false) {
-        return false;
+    tipoEspecial() {
+        if (this.nivelActual == 0) {
+            return 'sobrepensar';
+        }
+        else if (this.nivelActual == 1) {
+            return 'romperitmo'
+        }
+        else return 'arrollo';
     }
 
-    this.proteccionCargada = false;
-    this.rachaPerfectos = 0;
-    this.proteccionActiva = acierto;
-    this.marcaEnemigo = null;
-    this.indiceAtaqueUsado = null;
-
-    this.ultimaAccion = {
-        actor: 'jugador',
-        tipo: 'proteccion',
-        acierto: acierto,
-        danioFinal: 0,
-        danioAplicado: 0        
-    };
-
-    this.turno = 'enemigo';
-
-    return true;
-}
-
-tipoEspecial() {
-    if(this.nivelActual == 0) {
-        return 'sobrepensar';
+    detectarEstado() {
+        if (this.marcaEnemigo === 'fuego' || combo === 'veneno' || this.marcaEnemigo === 'hielo') {
+            return true;
+        }
+        else {
+            return false;
+        }
     }
-    else if(this.nivelActual == 1) {
-        return 'romperitmo'
+
+    aplicarRomperitmo() {
+        if (this.resultado !== null) {
+            return null;
+        }
+
+        if (this.marcaEnemigo !== null) {
+            this.marcaEnemigo = null;
+            console.log("Quita efecto");
+        }
+
+        if (combo !== null) {
+            combo = null;
+        }
     }
-    else return 'arrollo';
-}
+
 }
