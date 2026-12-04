@@ -102,7 +102,6 @@ export default class CopyQTE extends Phaser.Scene{
             this.calidad = 'perfecto';
             this.timeleft.remove();
             this.time.delayedCall(1500, () => {
-            //this.scene.start('mainMenu'/*, {calidad: this.calidad}*/);
             this.scene.stop();
             this.finalizar(this.calidad);
         });
@@ -172,7 +171,7 @@ export default class CopyQTE extends Phaser.Scene{
         {
             this.numFlechas = 3;
         } 
-        else if(dificultad === 'medio')
+        else if(dificultad === 'media')
         {
             this.numFlechas = 4;
         }

@@ -5,7 +5,8 @@ export default class BarQTE extends Phaser.Scene{
     }
     //inicializacion de escenas
     init (data){
-        this.dificultad = data.nombre;
+        this.dificultad = data.dificultad || 'facil';
+        this.finalizar = data.finalizar;
     }
 
     //creacion de objetos en la escena
@@ -142,7 +143,7 @@ export default class BarQTE extends Phaser.Scene{
             this.xAzul = 200;
             this.speed = 300;
         } 
-        else if(dificultad === 'medio')
+        else if(dificultad === 'media')
         {
             this.xAzul = 100;
             this.speed = 400;
@@ -162,8 +163,8 @@ export default class BarQTE extends Phaser.Scene{
         this.time.delayedCall(1500, () => 
         {
             console.log("1,5 segundos despues del ataque");
-
-            this.scene.start('mainMenu' /*,{calidad: this.calidad}*/);
+            this.scene.stop();
+            this.finalizar(this.calidad);
         });
     }
 }
