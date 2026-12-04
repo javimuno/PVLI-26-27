@@ -4,7 +4,7 @@ import sorteoCalidad from "./quality.js";
 import actualizarFavorPublico from './favorPublico.js';
 export default class Combat {
 
-    constructor(auraMaximaJugador = 100, auraMaximaEnemigo = 20, nivelActual = 0, turnoInicial = 'jugador') {
+    constructor(auraMaximaJugador = 100, auraMaximaEnemigo = 2000, nivelActual = 0, turnoInicial = 'jugador') {
         this.nivelActual = nivelActual;
         this.auraMaximaJugador = auraMaximaJugador;
         this.auraMaximaEnemigo = auraMaximaEnemigo;
@@ -615,9 +615,9 @@ export default class Combat {
             console.log("Quita efecto");
         }
 
-        if (combo !== null) {
+        /*if (this.venenoPendiente !== null) {
             combo = null;
-        }
+        }*/
     }
 
 }
