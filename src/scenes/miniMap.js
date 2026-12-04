@@ -30,10 +30,16 @@ export default class MiniMap extends Phaser.Scene{
             this.levelPad1.NextLevel('combat', this.progress, 0) //LLama al método del tipo consumible
         });
 
-        this.levelPad2 = new LevelPad(this, 344, 300, 'levelPadColor');
+        this.levelPad2 = new LevelPad(this, 342, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad2, (PlayerMap, LevelPad) =>{
             this.levelPad2.NextLevel('combat', this.progress, 1) //LLama al método del tipo consumible
+        });
+
+        this.levelPad3 = new LevelPad(this, 520, 300, 'levelPadColor');
+
+        this.physics.add.collider(this.playerCube, this.levelPad3, (PlayerMap, LevelPad) =>{
+            this.levelPad3.NextLevel('combat', this.progress, 2) //LLama al método del tipo consumible
         });
     }
 

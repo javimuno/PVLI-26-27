@@ -4,7 +4,8 @@ import sorteoCalidad from "./quality.js";
 import actualizarFavorPublico from './favorPublico.js';
 export default class Combat {
 
-    constructor(auraMaximaJugador=100,auraMaximaEnemigo=20,turnoInicial='jugador'){
+    constructor(auraMaximaJugador=100,auraMaximaEnemigo=20,nivelActual=0,turnoInicial='jugador'){
+        this.nivelActual = nivelActual;
         this.auraMaximaJugador =auraMaximaJugador;
         this.auraMaximaEnemigo =auraMaximaEnemigo;
         this.auraJugador = this.auraMaximaJugador;
@@ -376,7 +377,6 @@ console.log('Favor del público:', this.favorPublico);
                 tipo: 'sobrepensar',
                 danioMaximo: 0
             };
-
             return;
         }
 
@@ -425,6 +425,18 @@ console.log('Favor del público:', this.favorPublico);
             this.ultimaAccion.objetivo = this.aplicarSobrepensar();
 
             return true;
+        }
+
+        if (this.intencionEnemigo.tipo === 'arrollo') {
+            
+            this.ultimaAccion = {
+                actor: 'enemigo',
+                tipo: 'arrollo',
+                familia: 'Arrollo',
+                danioFinal: 0,
+                danioAplicado: 0,
+                objetivo: null
+            };
         }
 
         let ataque = this.intencionEnemigo.ataque;
@@ -552,5 +564,15 @@ console.log('Favor del público:', this.favorPublico);
     this.turno = 'enemigo';
 
     return true;
+}
+
+tipoEspecial() {
+    if(this.nivelActual == 0) {
+        return 'sobrepensar';
+    }
+    else if(this.nivelActual == 1) {
+        return 'romperitmo'
+    }
+    else return 'arrollo';
 }
 }
