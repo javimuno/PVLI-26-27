@@ -11,8 +11,8 @@ export default class LevelPad extends Phaser.GameObjects.Sprite{
         super.preUpdate(t, dt);
     }
 
-    NextLevel(scenaNombre, progress){
-        this.scene.scene.start(scenaNombre, {progress: progress});
+    NextLevel(scenaNombre, progress, nivel){
+        this.scene.scene.start(scenaNombre, {progress: progress, nivel: nivel});
     }
 
 }
