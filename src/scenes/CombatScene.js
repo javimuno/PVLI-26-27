@@ -1,5 +1,6 @@
 import Combat from '../combat/Combat.js'
 import sorteoCalidad from '../combat/quality.js';
+import MiniMap from './miniMap.js';
 
 
 
@@ -14,7 +15,7 @@ export default class CombatScene extends Phaser.Scene{
     }
 
 init(datos={}){
-    this.combate = new Combat(datos.auraMaximaJugador,datos.auraMaximaEnemigo);
+    this.combate = new Combat(datos.auraMaximaJugador,datos.auraMaximaEnemigo,datos.nivel);
     
     // prr defecto, el resultado del jugador se sigue sorteando
     this.calidadPrueba = 'aleatorio';
@@ -467,12 +468,11 @@ actualizarPantalla() {
     if(this.combate.resultado==='victoria'){
         this.textoTurno.setText('VICTORIA');
         this.calcularProgreso();
-        this.timeleft = this.time.delayedCall(1000, () => {
-            this.scene.start('minimap', {progress: this.progress})
-            })
+        this.finEscena();
     }
     else if (this.combate.resultado ==='derrota'){
-        this.textoTurno.setText('DERROTA')
+        this.textoTurno.setText('DERROTA');
+        this.finEscena();
     }
     else{
         this.textoTurno.setText('Turno: ' + this.combate.turno);
@@ -796,5 +796,13 @@ calcularProgreso() {
     if(this.progress == this.nivel && this.progress < 2) {
         this.progress++;
     }
+}
+
+finEscena() {
+    let siguienteEscena = 'minimap';
+    if (this.combate.resultado == 'victoria' && this.nivel == 2) siguienteEscena = 'mainMenu';
+    this.timeleft = this.time.delayedCall(1000, () => {
+        this.scene.start(siguienteEscena, {progress: this.progress})
+    })
 }
 }
