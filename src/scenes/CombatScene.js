@@ -19,6 +19,9 @@ init(datos={}){
     // prr defecto, el resultado del jugador se sigue sorteando
     this.calidadPrueba = 'aleatorio';
     this.defensaPrueba = 'aleatorio';
+
+    this.progress = datos.progress;
+    this.nivel = datos.nivel;
 }
 
 create(){
@@ -59,7 +62,7 @@ create(){
 
      //textos de simulacion
     this.textoJugador = this.add.text(10,80,'Aura del jugador: '+this.combate.auraJugador);
-    this.textoEnemigo = this.add.text(410,80,'Aura del enemigo: '+this.combate.auraEnemigo);
+    this.textoEnemigo = this.add.text(410,80,'Aura de '+this.nombreEnemigo()+': '+this.combate.auraEnemigo);
     this.textoTurno = this.add.text (24,330,'Turno de: '+this.combate.turno);
 
     //texto marca
@@ -174,9 +177,7 @@ create(){
     this.ordenarInterfazCombate();
     this.crearMedidorFavor();
     this.actualizarPantalla();
-
 }
-
 
 accionJugador(indice) {
     if (this.combate.resultado !== null) {
@@ -459,12 +460,16 @@ actualizarPantalla() {
     );
 
     this.textoEnemigo.setText(
-        'Aura del enemigo: ' + this.combate.auraEnemigo+'/'+this.combate.auraMaximaEnemigo
+        'Aura de '+this.nombreEnemigo()+': '+ this.combate.auraEnemigo+'/'+this.combate.auraMaximaEnemigo
     );
 
     
     if(this.combate.resultado==='victoria'){
-        this.textoTurno.setText('VICTORIA');    
+        this.textoTurno.setText('VICTORIA');
+        this.calcularProgreso();
+        this.timeleft = this.time.delayedCall(1000, () => {
+            this.scene.start('minimap', {progress: this.progress})
+            })
     }
     else if (this.combate.resultado ==='derrota'){
         this.textoTurno.setText('DERROTA')
@@ -770,6 +775,26 @@ crearMedidorFavor() {
             fondo: fondo,
             texto: texto
         });
+    }
+}
+
+nombreEnemigo() {
+    let nombre;
+    if(this.nivel == 0) {
+        nombre = 'Anne Siedad';
+    }
+    else if(this.nivel == 1) {
+        nombre = 'Tristeza';
+    }
+    else {
+        nombre = 'Jefe Final';
+    }
+    return nombre;
+}
+
+calcularProgreso() {
+    if(this.progress == this.nivel && this.progress < 2) {
+        this.progress++;
     }
 }
 }

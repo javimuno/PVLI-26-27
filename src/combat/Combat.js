@@ -4,7 +4,7 @@ import sorteoCalidad from "./quality.js";
 import actualizarFavorPublico from './favorPublico.js';
 export default class Combat {
 
-    constructor(auraMaximaJugador=100,auraMaximaEnemigo=100,turnoInicial='jugador'){
+    constructor(auraMaximaJugador=100,auraMaximaEnemigo=20,turnoInicial='jugador'){
         this.auraMaximaJugador =auraMaximaJugador;
         this.auraMaximaEnemigo =auraMaximaEnemigo;
         this.auraJugador = this.auraMaximaJugador;
