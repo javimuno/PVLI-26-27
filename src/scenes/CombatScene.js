@@ -16,9 +16,7 @@ export default class CombatScene extends Phaser.Scene{
 init(datos={}){
     this.combate = new Combat(datos.auraMaximaJugador,datos.auraMaximaEnemigo);
     
-    // prr defecto, el resultado del jugador se sigue sorteando
-    this.calidadPrueba = 'aleatorio';
-    this.defensaPrueba = 'aleatorio';
+    
 }
 
 create(){
@@ -26,36 +24,6 @@ create(){
     this.cameras.main.setBackgroundColor('#182033')
 
     this.crearPanelesCombate();
-
-    this.textoCalidadPrueba = this.add.text(
-    24, 46,
-    'QTE simulado: ' + this.calidadPrueba + ' (clic)',
-    { fontSize: '13px', color: '#ffd166' }
-    );
-
-    this.textoCalidadPrueba.setInteractive({ useHandCursor: true });
-
-    //calidad de la prueba (tambien incluyendo la proteccion)
-    this.textoCalidadPrueba.on(
-    'pointerdown',
-    this.cambiarCalidadPrueba,
-    this
-    );
-
-    //selector de defensa
-    this.textoDefensaPrueba = this.add.text(
-        390, 46,
-        'Defensa simulada: ' + this.defensaPrueba + ' (clic)',
-        { fontSize: '12px', color: '#ffd166' }
-    );
-
-    this.textoDefensaPrueba.setInteractive({ useHandCursor: true });
-
-    this.textoDefensaPrueba.on(
-        'pointerdown',
-        this.cambiarDefensaPrueba,
-        this
-    );
 
      //textos de simulacion
     this.textoJugador = this.add.text(10,80,'Aura del jugador: '+this.combate.auraJugador);
@@ -163,11 +131,10 @@ create(){
     this.barraEnemigo = this.add.rectangle(410,100,200,8,0x55cc88); //rojo oscuro
     this.barraEnemigo.setOrigin(0, 0);
 
-    //arial
+    // fuente principal para la informacion del combate
     for (let objeto of this.children.list) {
         if (objeto.type === 'Text') {
-            objeto.setFontFamily('Arial');
-            //objeto.setFontStyle('bold');
+            objeto.setFontFamily('Nunito Sans');
         }
     }
 
@@ -266,17 +233,7 @@ accionJugador(indice) {
 
     this.scene.pause();
     return;
-    }
-
-    //de momento simula el QTE del jugador hasta que los tengamos que así podía probarlo
-    let calidad = this.calidadPrueba;
-
-    // solo hay aleatoriedad si no hemos elegido un modo concreto (testeo mas facil)
-    if (calidad === 'aleatorio') {
-        calidad = sorteoCalidad(ataque);
-    }
-
-   this.resolverAtaqueJugador(indice,calidad);
+    }   
 }
 
 accionEnemigo() {
@@ -417,7 +374,7 @@ actualizarPantalla() {
 
     //marca de estado
     if (this.combate.marcaEnemigo === null) {
-    this.textoMarca.setText('Marca enemiga: ninguna');
+    this.textoMarca.setText('');
     }
     else {
         this.textoMarca.setText(
@@ -439,7 +396,7 @@ actualizarPantalla() {
         );
     }
     else {
-        this.textoVeneno.setText('Veneno: inactivo');
+        this.textoVeneno.setText('');
     }
 
 
@@ -510,13 +467,7 @@ actualizarPantalla() {
         this.combate.resultado!==null
     )
 
-    this.textoCalidadPrueba.setVisible(
-    this.combate.resultado === null
-    );
-
-    this.textoDefensaPrueba.setVisible(
-        this.combate.resultado === null
-    );
+    
 
     // mostramos la oportunidad cuando el combate la haya preparado
     if (
@@ -542,26 +493,6 @@ volverAlMenu(){
     }
 
     this.scene.start('mainMenu')
-}
-
-// Cambia el resultado de prueba sin consumir el turno.
-cambiarCalidadPrueba() {
-    if (this.calidadPrueba === 'aleatorio') {
-        this.calidadPrueba = 'perfecto';
-    }
-    else if (this.calidadPrueba === 'perfecto') {
-        this.calidadPrueba = 'bien';
-    }
-    else if (this.calidadPrueba === 'bien') {
-        this.calidadPrueba = 'fallo';
-    }
-    else {
-        this.calidadPrueba = 'aleatorio';
-    }
-
-    this.textoCalidadPrueba.setText(
-        'QTE simulado: ' + this.calidadPrueba + ' (clic)'
-    );
 }
 
 accionProteccion() {
@@ -600,22 +531,6 @@ accionProteccion() {
     this.scene.pause();
 }
 
-cambiarDefensaPrueba() {
-    if (this.defensaPrueba === 'aleatorio') {
-        this.defensaPrueba = 'acierto';
-    }
-    else if (this.defensaPrueba === 'acierto') {
-        this.defensaPrueba = 'fallo';
-    }
-    else {
-        this.defensaPrueba = 'aleatorio';
-    }
-
-    this.textoDefensaPrueba.setText(
-        'Defensa simulada: ' + this.defensaPrueba + ' (clic)'
-    );
-    }
-
 crearPanelesCombate() {
     // Arena y suelo.
     this.add.rectangle(16, 52, 624, 126, 0x202d45)
@@ -625,13 +540,10 @@ crearPanelesCombate() {
         .setOrigin(0, 0).setDepth(-19);
 
     // Panel de intención.
-    this.add.rectangle(220, 60, 216, 78, 0x131d2d)
+    this.add.rectangle(446, 60, 194, 65, 0x131d2d)
         .setOrigin(0, 0).setStrokeStyle(1, 0x8b744d).setDepth(-18);
 
-    this.add.text(328, 10, 'PLAZA DEL MEWING', {
-        fontSize: '12px',
-        color: '#e0ad58'
-    }).setOrigin(0.5, 0);
+    
 
     // Fondos de las tres cartas ofensivas.
     this.fondosAtaque = [];
@@ -682,14 +594,19 @@ ordenarInterfazCombate() {
     this.fondoBarraEnemigo.setPosition(440, 34);
     this.barraEnemigo.setPosition(440, 34);
 
-    this.textoTurno.setPosition(328, 28)
-        .setOrigin(0.5, 0)
-        .setStyle({ fontSize: '11px', color: '#e0ad58' });
-
-    this.textoIntencion.setPosition(230, 67)
+    this.textoTurno.setPosition(328, 213)
+        .setOrigin(0.5)
         .setStyle({
+            fontFamily: 'Lilita One',
+            fontSize: '13px',
+            color: '#e0ad58'
+        });
+
+    this.textoIntencion.setPosition(454, 72)
+        .setStyle({
+            fontFamily: 'Nunito Sans',
             fontSize: '11px',
-            wordWrap: { width: 196 },
+            wordWrap: { width: 178 },
             align: 'center'
         });
 
@@ -706,11 +623,12 @@ ordenarInterfazCombate() {
         .setStyle({ fontSize: '11px' });
 
     for (let i = 0; i < this.botonesAtaque.length; i++) {
-        this.botonesAtaque[i].setPosition(28 + i * 152, 254)
-            .setStyle({
-                fontSize: '12px',
-                wordWrap: { width: 120 }
-            });
+       this.botonesAtaque[i].setPosition(28 + i * 152, 254)
+        .setStyle({
+            fontFamily: 'Lilita One',
+            fontSize: '14px',
+            wordWrap: { width: 120 }
+        });
     }
 
     this.textoProteccion.setPosition(492, 280)
@@ -718,12 +636,6 @@ ordenarInterfazCombate() {
             fontSize: '11px',
             wordWrap: { width: 136 }
         });
-
-    this.textoCalidadPrueba.setPosition(16, 354)
-        .setStyle({ fontSize: '12px' });
-
-    this.textoDefensaPrueba.setPosition(320, 354)
-        .setStyle({ fontSize: '12px' });
 
     this.botonReinicio.setPosition(584, 354)
         .setStyle({ fontSize: '12px' })
@@ -922,10 +834,10 @@ mostrarResultadoGashapon(resultado) {
 
 crearMedidorFavor() {
 
-    this.add.text(328, 145, 'FAVOR DEL PÚBLICO', {
-        fontSize: '10px',
-        fontFamily: 'Arial',
-        color: '#ffd166'
+    this.add.text(328, 7, 'FAVOR DEL PÚBLICO', {
+    fontSize: '13px',
+    fontFamily: 'Lilita One',
+    color: '#ffd166'
     }).setOrigin(0.5);
 
     this.marcasFavor = [];
@@ -936,14 +848,14 @@ crearMedidorFavor() {
         let x = 328 + valor * 29;
 
         let fondo = this.add.rectangle(
-            x, 165, 25, 22, 0x26374e
+        x, 32, 25, 22, 0x26374e
         ).setStrokeStyle(1, 0x65758b);
 
         let numero = valor > 0 ? '+' + valor : String(valor);
 
-        let texto = this.add.text(x, 165, numero, {
+        let texto = this.add.text(x, 32, numero, {
             fontSize: '12px',
-            fontFamily: 'Arial',
+            fontFamily: 'Nunito Sans',
             color: '#b6c2d4'
         }).setOrigin(0.5);
 
@@ -959,12 +871,12 @@ crearHudGashapon() {
 
     // panel situado debajo de la barra de aura del jugador
     this.fondoHudGashapon = this.add.rectangle(
-        105, 127, 190, 31, 0x26374e
+        105, 78, 190, 31, 0x26374e
     ).setStrokeStyle(1, 0xd6ac59);
 
     // icono provisional hasta incorporar la ilustracion
     this.iconoHudGashapon = this.add.text(
-        23, 127, '★',
+        23, 78, '★',
         {
             fontSize: '22px',
             color: '#ffd166'
@@ -972,7 +884,7 @@ crearHudGashapon() {
     ).setOrigin(0.5);
 
     this.textoHudGashapon = this.add.text(
-        43, 119, 'GASHAPON',
+        43, 70, 'GASHAPON',
         {
             fontSize: '11px',
             color: '#ffd166'
@@ -980,7 +892,7 @@ crearHudGashapon() {
     );
 
     this.estadoHudGashapon = this.add.text(
-        43, 132, 'Preparando...',
+        43, 83, 'Preparando...',
         {
             fontSize: '10px',
             color: '#ffffff'

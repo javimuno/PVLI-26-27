@@ -51,4 +51,11 @@ let config = {
     version: "1.0.0"
 };
 
+// cargamos las fuentes antes de crear los textos del juego
+await Promise.all([
+    document.fonts.load('16px "Bangers"'),
+    document.fonts.load('16px "Lilita One"'),
+    document.fonts.load('16px "Nunito Sans"')
+]);
+
 new Phaser.Game(config);
