@@ -173,10 +173,41 @@ create(){
 
     this.ordenarInterfazCombate();
     this.crearMedidorFavor();
+    this.crearHudGashapon();
+
+    // controlamos si hay una oportunidad de gashapon en pantalla
+    this.gashaponActivo = false;
+    this.teclaGashapon = null;
+    this.temporizadorGashapon = null;
+
+    // escuchamos el teclado para comprobar la respuesta
+    this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
+
+    // limpiamos el evento cuando se cierre la escena
+    this.events.once('shutdown', () => {
+        this.input.keyboard.off('keydown', this.comprobarTeclaGashapon, this);
+    });
+
     this.actualizarPantalla();
 
 }
 
+update() {
+
+    if (
+        this.gashaponActivo &&
+        this.temporizadorGashapon !== null
+    ) {
+
+        // consultamos el tiempo restante en segundos
+        let tiempo = this.temporizadorGashapon.getRemainingSeconds();
+
+        // mostramos una cifra decimal
+        this.textoTiempoGashapon.setText(
+            tiempo.toFixed(1) + ' s'
+        );
+    }
+}
 
 accionJugador(indice) {
     if (this.combate.resultado !== null) {
@@ -486,6 +517,17 @@ actualizarPantalla() {
     this.textoDefensaPrueba.setVisible(
         this.combate.resultado === null
     );
+
+    // mostramos la oportunidad cuando el combate la haya preparado
+    if (
+        this.combate.resultado === null &&
+        this.combate.turno === 'jugador' &&
+        this.combate.bonusGashapon !== null
+    )
+    {
+        this.mostrarGashapon();
+    }
+    this.actualizarHudGashapon();
 }
 
 reiniciarCombate(){
@@ -738,6 +780,146 @@ resolverAtaqueJugador(indice,calidad){
     }
 }
 
+mostrarGashapon() {
+
+    if (this.gashaponActivo || this.combate.bonusGashapon === null) {
+        return;
+    }
+
+    this.gashaponActivo = true;
+
+    let teclas = ['A', 'S', 'D', 'F'];
+    let indice = Phaser.Math.Between(0, teclas.length - 1);
+
+    this.teclaGashapon = teclas[indice];
+
+    let bonus = this.combate.bonusGashapon;
+
+    // oscurecemos el combate mientras aparece la oportunidad
+    let fondo = this.add.rectangle(
+        328, 188, 656, 376, 0x000000, 0.85
+    ).setInteractive();
+
+    let titulo = this.add.text(328, 105, '¡GASHAPON!', {
+        fontSize: '30px',
+        color: '#ffd166'
+    }).setOrigin(0.5);
+
+    let textoBonus = this.add.text(328, 165, bonus.toUpperCase(), {
+        fontSize: '22px',
+        color: '#ffffff'
+    }).setOrigin(0.5);
+
+    let textoTecla = this.add.text(
+    328, 225,
+    'Pulsa ' + this.teclaGashapon,
+    {
+        fontSize: '20px',
+        color: '#80ed99'
+    }
+    ).setOrigin(0.5);
+
+    // guardamos el texto para actualizar la cuenta atras
+    this.textoTiempoGashapon = this.add.text(
+        328, 265,
+        '2.0 s',
+        {
+            fontSize: '24px',
+            color: '#ffd166'
+        }
+    ).setOrigin(0.5);
+
+    // agrupamos los elementos para eliminarlos juntos
+    this.ventanaGashapon = this.add.container(
+        0, 0, [
+            fondo,
+            titulo,
+            textoBonus,
+            textoTecla,
+            this.textoTiempoGashapon
+        ]
+    );
+
+    this.ventanaGashapon.setDepth(1000);
+
+    // si se acaba el tiempo, perdemos la oportunidad
+    this.temporizadorGashapon = this.time.delayedCall(2000, () => {
+        this.finalizarGashapon(false);
+    });
+}
+
+comprobarTeclaGashapon(evento) {
+
+    if (!this.gashaponActivo) {
+        return;
+    }
+
+    let teclaPulsada = evento.key.toUpperCase();
+
+    if (teclaPulsada === this.teclaGashapon) {
+        this.finalizarGashapon(true);
+    }
+}
+
+finalizarGashapon(acierto) {
+
+    if (!this.gashaponActivo) {
+        return;
+    }
+
+    let bonus = this.combate.bonusGashapon;
+
+    this.combate.resolverGashapon(acierto);
+
+    if (acierto) {
+        this.mostrarResultadoGashapon(bonus);
+    }
+    else {
+        this.mostrarResultadoGashapon('fallo');
+    }
+
+    // detenemos el temporizador si sigue activo
+    if (this.temporizadorGashapon !== null) {
+        this.temporizadorGashapon.remove(false);
+        this.temporizadorGashapon = null;
+    }
+
+    this.ventanaGashapon.destroy();
+
+    this.gashaponActivo = false;
+    this.teclaGashapon = null;
+
+    console.log('Gashapon:', acierto ? 'ACIERTO' : 'FALLO');
+
+    this.actualizarPantalla();
+}
+
+mostrarResultadoGashapon(resultado) {
+
+    let claveImagen = '';
+
+    if (resultado === 'recuperacion') {
+        claveImagen = 'gashaponRecuperacion';
+    }
+    else if (resultado === 'impulso') {
+        claveImagen = 'gashaponImpulso';
+    }
+    else if (resultado === 'proteccion') {
+        claveImagen = 'gashaponProteccion';
+    }
+    else {
+        claveImagen = 'gashaponFallo';
+    }
+
+    let imagen = this.add.image(328, 120, claveImagen)
+        .setDepth(1100)
+        .setScale(0.8);
+
+    this.time.delayedCall(1000, () => {
+        imagen.destroy();
+    });
+}
+
 crearMedidorFavor() {
 
     this.add.text(328, 145, 'FAVOR DEL PÚBLICO', {
@@ -771,5 +953,67 @@ crearMedidorFavor() {
             texto: texto
         });
     }
+}
+
+crearHudGashapon() {
+
+    // panel situado debajo de la barra de aura del jugador
+    this.fondoHudGashapon = this.add.rectangle(
+        105, 127, 190, 31, 0x26374e
+    ).setStrokeStyle(1, 0xd6ac59);
+
+    // icono provisional hasta incorporar la ilustracion
+    this.iconoHudGashapon = this.add.text(
+        23, 127, '★',
+        {
+            fontSize: '22px',
+            color: '#ffd166'
+        }
+    ).setOrigin(0.5);
+
+    this.textoHudGashapon = this.add.text(
+        43, 119, 'GASHAPON',
+        {
+            fontSize: '11px',
+            color: '#ffd166'
+        }
+    );
+
+    this.estadoHudGashapon = this.add.text(
+        43, 132, 'Preparando...',
+        {
+            fontSize: '10px',
+            color: '#ffffff'
+        }
+    );
+}
+
+
+actualizarHudGashapon() {
+
+    let estado = 'Preparando...';
+
+    if (this.combate.bonusGashapon !== null) {
+        estado = '¡OPORTUNIDAD!';
+    }
+
+    // si hay un bonus pendiente lo mostramos en el hud
+    if (this.combate.impulsoGashapon) {
+        estado = 'Impulso: +2 daño';
+    }
+
+    if (this.combate.proteccionGashapon) {
+        estado = 'Protección: -2 daño';
+    }
+
+    // si hay dos bonus pendientes mostramos ambos
+    if (
+        this.combate.impulsoGashapon &&
+        this.combate.proteccionGashapon
+    ) {
+        estado = 'Impulso + Protección';
+    }
+
+    this.estadoHudGashapon.setText(estado);
 }
 }
