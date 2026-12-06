@@ -1,1028 +1,663 @@
-import Combat from '../combat/Combat.js'
-import sorteoCalidad from '../combat/quality.js';
+import Combat from '../combat/Combat.js';
 
-
-
-//Muestra el estado del combate y transforma los inputs  en las acciones
-//que rigen toda la logica, tanto del jugador como del enemigo aunque ele 
-//enemigo funcione de manera automatica y sus acciones sean la respuesta
-//a lo que hace el jugador
-export default class CombatScene extends Phaser.Scene{
-
-    constructor(){
-        super({key:'combat'}) //inicializa escena con constructor padre
+// muestra el estado del combate y conecta los controles con la logica
+export default class CombatScene extends Phaser.Scene {
+    constructor() {
+        super({ key: 'combat' });
     }
 
-init(datos={}){
-    this.combate = new Combat(datos.auraMaximaJugador,datos.auraMaximaEnemigo);
-    
-    // prr defecto, el resultado del jugador se sigue sorteando
-    this.calidadPrueba = 'aleatorio';
-    this.defensaPrueba = 'aleatorio';
-}
+    init(datos = {}) {
+        this.combate = new Combat(datos.auraMaximaJugador, datos.auraMaximaEnemigo);
+    }
 
-create(){
-    // mantenemos las dimensiones originales con mayor resolucion
+    preload() {
+        let recursos = [
+            'hud_gashapon', 'popup_gashapon',
+            'icon_recuperacion', 'icon_impulso', 'icon_proteccion',
+            'resultado_recuperacion', 'resultado_impulso',
+            'resultado_proteccion', 'resultado_fallo'
+        ];
+        for (let nombre of recursos) {
+            if (!this.textures.exists('gash_' + nombre)) {
+                this.load.image('gash_' + nombre, 'assets/gashapon/' + nombre + '.png');
+            }
+        }
+    }
+
+    // usamos textos de doble resolucion sin alterar su tamaño en el juego
+    crearTexto(x, y, contenido, tam, color = '#ffffff', negrita = false) {
+        return this.add.text(x, y, contenido, {
+            fontFamily: 'Arial',
+            fontSize: tam + 'px',
+            fontStyle: negrita ? 'bold' : 'normal',
+            color: color
+        }).setResolution(2);
+    }
+
+    create() {
+        // mantenemos el espacio de diseño de 656 x 376
         this.cameras.main.setZoom(2);
         this.cameras.main.centerOn(328, 188);
-    this.cameras.main.setBackgroundColor('#182033')
+        this.cameras.main.setBackgroundColor('#182033');
 
-    this.crearPanelesCombate();
+        this.gashaponActivo = false;
+        this.resultadoGashaponActivo = false;
+        this.teclaGashapon = null;
+        this.temporizadorGashapon = null;
+        this.ultimoMensajeGashapon = '';
+        this.indiceRuletaGashapon = 0;
+        this.tiempoRuletaGashapon = 0;
+        this.premiosGashapon = ['recuperacion', 'impulso', 'proteccion'];
 
-    this.textoCalidadPrueba = this.add.text(
-    24, 46,
-    'QTE simulado: ' + this.calidadPrueba + ' (clic)',
-    { fontSize: '13px', color: '#ffd166' }
-    );
+        this.crearPanelesCombate();
+        this.crearMedidorFavor();
+        this.crearHudGashapon();
 
-    this.textoCalidadPrueba.setInteractive({ useHandCursor: true });
-
-    //calidad de la prueba (tambien incluyendo la proteccion)
-    this.textoCalidadPrueba.on(
-    'pointerdown',
-    this.cambiarCalidadPrueba,
-    this
-    );
-
-    //selector de defensa
-    this.textoDefensaPrueba = this.add.text(
-        390, 46,
-        'Defensa simulada: ' + this.defensaPrueba + ' (clic)',
-        { fontSize: '12px', color: '#ffd166' }
-    );
-
-    this.textoDefensaPrueba.setInteractive({ useHandCursor: true });
-
-    this.textoDefensaPrueba.on(
-        'pointerdown',
-        this.cambiarDefensaPrueba,
-        this
-    );
-
-     //textos de simulacion
-    this.textoJugador = this.add.text(10,80,'Aura del jugador: '+this.combate.auraJugador);
-    this.textoEnemigo = this.add.text(410,80,'Aura del enemigo: '+this.combate.auraEnemigo);
-    this.textoTurno = this.add.text (24,330,'Turno de: '+this.combate.turno);
-
-    //texto marca
-    this.textoMarca = this.add.text(24, 115, '', {
-    fontSize: '13px',
-    color: '#f4a261'
-    });
-
-    //texto veneno
-    this.textoVeneno = this.add.text(24, 185, '', {
-    fontSize: '12px',
-    color: '#a7df62'    
-    });
-
-    //texto intencion enemiga
-    this.textoIntencion = this.add.text(24, 305, '', {
-    fontSize: '12px',
-    color: '#ffd166'
-    });
-    
-    //proteccion
-    this.textoProteccion = this.add.text(240, 280, '', {
-    fontSize: '12px',
-    color: '#aaaaaa'
-    });
-
-    //boton de protección
-
-    this.textoProteccion.setInteractive({ useHandCursor: true });
-    this.textoProteccion.on(
-        'pointerdown',
-        this.accionProteccion,
-        this
-    );
-
-
-    //botones
-
-    //-ataque jugador-
-    this.textoAccionJugador = this.add.text(24, 140, '', { fontSize: '12px' });
-    this.textoAccionEnemigo = this.add.text(24, 165, '', { fontSize: '12px' });
-
-    this.botonesAtaque = [];
-    this.textosDificultad = [];
-    this.textosElemento = [];
-
-    //aquí se crean los botones y cada boton tiene un indice para luego seleccionar
-    //la variante dentro de la familia de ataque que sea
-    for (let i = 0; i < this.combate.ataquesJugador.length; i++) {
-
-        let ataque = this.combate.ataquesJugador[i];
-
-        let boton = this.add.text(
-        24 + i * 208,
-        200,
-        ataque.familia + '\n\n' +
-        'Daño base: ' + ataque.danioBase
-        );
-
-        boton.setInteractive({ useHandCursor: true });
-
-        boton.on('pointerdown', () => {
-            this.accionJugador(i);
+        this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
+        this.events.once('shutdown', () => {
+            this.input.keyboard.off('keydown', this.comprobarTeclaGashapon, this);
         });
-
-        this.botonesAtaque.push(boton);
-
-        this.textosDificultad.push(
-        this.add.text(28 + i * 152, 270, '', {
-            fontSize: '12px'
-        })
-         );
-
-        this.textosElemento.push(
-        this.add.text(28 + i * 152, 302, '', {
-            fontSize: '12px'
-        })
-         );
+        this.actualizarPantalla();
     }
 
-    //-reinicio-
-    this.botonReinicio=this.add.text(24,280,'Reinciar Partida');
-    this.botonReinicio.setInteractive({useHandCursor:true});
-    this.botonReinicio.on('pointerdown',this.reiniciarCombate,this);
+    crearPanelesCombate() {
+        // aura de ambos combatientes
+        this.textoJugador = this.crearTexto(16, 11, '', 12);
+        this.textoEnemigo = this.crearTexto(440, 11, '', 12);
+        this.fondoBarraJugador = this.add.rectangle(16, 34, 200, 8, 0x444444).setOrigin(0);
+        this.barraJugador = this.add.rectangle(16, 34, 200, 8, 0x55cc88).setOrigin(0);
+        this.fondoBarraEnemigo = this.add.rectangle(440, 34, 200, 8, 0x8a210c).setOrigin(0);
+        this.barraEnemigo = this.add.rectangle(440, 34, 200, 8, 0x55cc88).setOrigin(0);
 
-    //volver al menu ppal
-    this.botonMenu = this.add.text(400,350,'Volver al menu principal');
-    this.botonMenu.setInteractive({useHandCursor: true});
-    this.botonMenu.on('pointerdown',this.volverAlMenu,this);
+        // arena reservada para el escenario y los personajes
+        this.add.rectangle(16, 52, 624, 126, 0x202d45).setOrigin(0).setStrokeStyle(1, 0x526078).setDepth(-20);
+        this.add.rectangle(17, 145, 622, 32, 0x30424b).setOrigin(0).setDepth(-19);
+        this.add.rectangle(440, 60, 192, 70, 0x131d2d).setOrigin(0).setStrokeStyle(1, 0x8b744d).setDepth(-18);
+        this.textoIntencion = this.crearTexto(536, 95, '', 12, '#ffd166').setOrigin(0.5);
+        this.textoIntencion.setWordWrapWidth(174).setAlign('center');
+        this.textoTurno = this.crearTexto(328, 161, '', 13, '#ffd166', true).setOrigin(0.5);
 
+        // dos lineas para las acciones y dos espacios para los estados
+        this.textoAccionJugador = this.crearTexto(16, 185, '', 11);
+        this.textoAccionEnemigo = this.crearTexto(16, 202, '', 11);
+        this.textoMarca = this.crearTexto(16, 224, '', 11, '#ffad60');
+        this.textoVeneno = this.crearTexto(340, 224, '', 11, '#c29afa');
 
-    //barras aura - para colores en hexa https://htmlcolorcodes.com/es/
-    //-jugador-
-    this.fondoBarraJugador = this.add.rectangle(10,100,200,8,0x444444); //gris
-    this.fondoBarraJugador.setOrigin(0,0);
-    this.barraJugador = this.add.rectangle(10,100,200,8,0x55cc88); //verde
-    this.barraJugador.setOrigin(0,0);
-    //-enemigo-
-    this.fondoBarraEnemigo = this.add.rectangle(410,100,200,8,0x8A210C);
-    this.fondoBarraEnemigo.setOrigin(0,0);
-    this.barraEnemigo = this.add.rectangle(410,100,200,8,0x55cc88); //rojo oscuro
-    this.barraEnemigo.setOrigin(0, 0);
+        // cartas de ataque, con textos separados para cada dato
+        this.botonesAtaque = [];
+        this.textosDanio = [];
+        this.textosDificultad = [];
+        this.textosElemento = [];
+        this.fondosAtaque = [];
+        for (let i = 0; i < this.combate.ataquesJugador.length; i++) {
+            let x = 16 + i * 152;
+            let fondo = this.add.rectangle(x, 245, 144, 88, 0x172334)
+                .setOrigin(0).setStrokeStyle(1, 0x526078).setInteractive({ useHandCursor: true });
+            fondo.on('pointerdown', () => this.accionJugador(i));
+            this.fondosAtaque.push(fondo);
+            this.botonesAtaque.push(this.crearTexto(x + 11, 253, '', 15, '#ffffff', true));
+            this.textosDificultad.push(this.crearTexto(x + 11, 274, '', 12));
+            this.textosDanio.push(this.crearTexto(x + 11, 291, '', 13, '#ffffff', true));
+            this.textosElemento.push(this.crearTexto(x + 11, 309, '', 11));
+        }
 
-    //arial
-    for (let objeto of this.children.list) {
-        if (objeto.type === 'Text') {
-            objeto.setFontFamily('Arial');
-            //objeto.setFontStyle('bold');
+        this.fondoProteccion = this.add.rectangle(480, 245, 160, 88, 0x142b2b)
+            .setOrigin(0).setStrokeStyle(1, 0x77ad9f).setInteractive({ useHandCursor: true });
+        this.fondoProteccion.on('pointerdown', this.accionProteccion, this);
+        this.crearTexto(492, 253, 'IMPROVISACIÓN\nPROTECTORA', 11, '#b6d9d0', true);
+        this.textoProteccion = this.crearTexto(492, 284, '', 11, '#aaaaaa').setWordWrapWidth(136);
+        this.crearTexto(492, 317, 'Consume el turno', 9, '#aeb9c9');
+
+        this.botonReinicio = this.crearTexto(640, 351, 'Reiniciar', 12).setOrigin(1, 0);
+        this.botonReinicio.setInteractive({ useHandCursor: true });
+        this.botonReinicio.on('pointerdown', this.reiniciarCombate, this);
+        this.botonMenu = this.crearTexto(16, 351, 'Volver al menú', 12);
+        this.botonMenu.setInteractive({ useHandCursor: true });
+        this.botonMenu.on('pointerdown', this.volverAlMenu, this);
+    }
+
+    crearMedidorFavor() {
+        this.crearTexto(328, 11, 'FAVOR DEL PÚBLICO', 12, '#ffd166', true).setOrigin(0.5);
+        this.marcasFavor = [];
+        for (let valor = -2; valor <= 2; valor++) {
+            let x = 328 + valor * 28;
+            let fondo = this.add.rectangle(x, 32, 25, 21, 0x26374e).setStrokeStyle(1, 0x65758b);
+            let numero = valor > 0 ? '+' + valor : String(valor);
+            let texto = this.crearTexto(x, 32, numero, 12, '#b6c2d4').setOrigin(0.5);
+            this.marcasFavor.push({ valor: valor, fondo: fondo, texto: texto });
         }
     }
 
-    this.ordenarInterfazCombate();
-    this.crearMedidorFavor();
-    this.crearHudGashapon();
+    crearHudGashapon() {
+        // las posiciones corresponden a los huecos del banner de 216 x 72
+        this.add.image(124, 92, 'gash_hud_gashapon').setDisplaySize(216, 72);
+        this.estadoHudGashapon = this.crearTexto(125, 108, '', 10, '#241b1b', true).setOrigin(0.5);
+        this.iconoRuletaGashapon = this.add.image(202, 99, 'gash_icon_recuperacion').setDisplaySize(28, 28);
+        this.iconoImpulsoGashapon = this.add.image(202, 99, 'gash_icon_impulso').setDisplaySize(28, 28).setVisible(false);
+        this.iconoProteccionGashapon = this.add.image(202, 99, 'gash_icon_proteccion').setDisplaySize(28, 28).setVisible(false);
+    }
 
-    // aumentamos la definicion de los textos
-    for (let objeto of this.children.list) {
-        if (objeto.type === 'Text') {
-            objeto.setResolution(2);
+    actualizarHudGashapon() {
+        let impulso = this.combate.impulsoGashapon;
+        let proteccion = this.combate.proteccionGashapon;
+        let terminado = this.combate.resultado !== null;
+        let estado = this.ultimoMensajeGashapon || 'Preparando...';
+        if (impulso) estado = 'Impulso +2';
+        if (proteccion) estado = 'Protección -2';
+        if (impulso && proteccion) estado = '2 bonus activos';
+        if (this.combate.bonusGashapon !== null) estado = '¡Disponible!';
+        if (terminado) estado = 'Fin del combate';
+        this.estadoHudGashapon.setText(estado);
+        this.iconoRuletaGashapon.setVisible(!impulso && !proteccion && !terminado);
+        this.iconoImpulsoGashapon.setVisible(impulso && !terminado);
+        this.iconoProteccionGashapon.setVisible(proteccion && !terminado);
+        // caben ambos iconos en el mismo hueco si coinciden los dos bonus
+        let ambos = impulso && proteccion;
+        this.iconoImpulsoGashapon.setPosition(ambos ? 194 : 202, 99).setDisplaySize(ambos ? 16 : 28, ambos ? 16 : 28);
+        this.iconoProteccionGashapon.setPosition(ambos ? 210 : 202, 99).setDisplaySize(ambos ? 16 : 28, ambos ? 16 : 28);
+    }
+
+    update(time, delta) {
+        if (this.gashaponActivo && this.temporizadorGashapon !== null) {
+            let tiempo = Math.max(0, this.temporizadorGashapon.getRemainingSeconds());
+            this.textoTiempoGashapon.setText((Math.ceil(tiempo * 10) / 10).toFixed(1) + ' s');
+            this.barraTiempoGashapon.scaleX = tiempo / 2;
+            if (tiempo <= 0.5) this.barraTiempoGashapon.setFillStyle(0xd54242);
+        }
+        else if (!this.resultadoGashaponActivo && this.iconoRuletaGashapon.visible) {
+            this.tiempoRuletaGashapon += delta;
+            if (this.tiempoRuletaGashapon >= 600) {
+                this.tiempoRuletaGashapon = 0;
+                this.indiceRuletaGashapon = (this.indiceRuletaGashapon + 1) % this.premiosGashapon.length;
+                this.iconoRuletaGashapon.setTexture('gash_icon_' + this.premiosGashapon[this.indiceRuletaGashapon]);
+                this.iconoRuletaGashapon.setDisplaySize(28, 28);
+            }
         }
     }
 
-    // controlamos si hay una oportunidad de gashapon en pantalla
-    this.gashaponActivo = false;
-    this.teclaGashapon = null;
-    this.temporizadorGashapon = null;
+    mostrarGashapon() {
+        if (this.gashaponActivo || this.resultadoGashaponActivo || this.combate.bonusGashapon === null) return;
+        this.gashaponActivo = true;
+        let teclas = ['A', 'S', 'D', 'F'];
+        this.teclaGashapon = teclas[Phaser.Math.Between(0, teclas.length - 1)];
+        let bonus = this.combate.bonusGashapon;
+        let nombres = { recuperacion: 'RECUPERACIÓN', impulso: 'IMPULSO', proteccion: 'PROTECCIÓN' };
+        let efectos = { recuperacion: 'Hasta +2 Aura', impulso: '+2 al próximo ataque', proteccion: '-2 del próximo golpe' };
+        // el fondo ilustrado mide 384 x 288 y contiene las cartelas
+        let fondo = this.add.rectangle(328, 188, 656, 376, 0x000000, 0.82).setInteractive();
+        let marco = this.add.image(328, 188, 'gash_popup_gashapon').setDisplaySize(384, 288);
+        let icono = this.add.image(310, 170, 'gash_icon_' + bonus).setDisplaySize(41, 41);
+        let nombre = this.crearTexto(401, 170, nombres[bonus], 14, '#241b1b', true).setOrigin(0.5);
+        let efecto = this.crearTexto(374, 222, efectos[bonus], 12, '#241b1b', true).setOrigin(0.5);
+        let tecla = this.crearTexto(286, 266, this.teclaGashapon, 23, '#241b1b', true).setOrigin(0.5);
+        this.textoTiempoGashapon = this.crearTexto(400, 266, '2.0 s', 20, '#241b1b', true).setOrigin(0.5);
+        this.barraTiempoGashapon = this.add.rectangle(203, 298, 250, 12, 0xf3b732).setOrigin(0, 0.5);
+        this.ventanaGashapon = this.add.container(0, 0, [fondo, marco, icono, nombre, efecto, tecla,
+            this.textoTiempoGashapon, this.barraTiempoGashapon]).setDepth(1000);
+        this.temporizadorGashapon = this.time.delayedCall(2000, () => this.finalizarGashapon(false));
+    }
 
-    // escuchamos el teclado para comprobar la respuesta
-    this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
+    comprobarTeclaGashapon(evento) {
+        if (!this.gashaponActivo || evento.repeat) return;
+        if (evento.key.toUpperCase() === this.teclaGashapon) this.finalizarGashapon(true);
+    }
 
-    // limpiamos el evento cuando se cierre la escena
-    this.events.once('shutdown', () => {
-        this.input.keyboard.off('keydown', this.comprobarTeclaGashapon, this);
-    });
+    finalizarGashapon(acierto) {
+        if (!this.gashaponActivo) return;
+        let bonus = this.combate.bonusGashapon;
+        let auraAntes = this.combate.auraJugador;
+        this.combate.resolverGashapon(acierto);
+        let resultado = 'fallo';
+        let mensaje = 'Sin premio';
+        if (acierto) {
+            resultado = bonus;
+            if (bonus === 'recuperacion') {
+                let recuperada = this.combate.auraJugador - auraAntes;
+                mensaje = recuperada > 0 ? '+' + recuperada + ' Aura' : 'Aura al máximo';
+            }
+            else if (bonus === 'impulso') mensaje = '+2 daño';
+            else if (bonus === 'proteccion') mensaje = '-2 daño recibido';
+        }
+        if (this.temporizadorGashapon !== null) {
+            this.temporizadorGashapon.remove(false);
+            this.temporizadorGashapon = null;
+        }
+        this.ventanaGashapon.destroy();
+        this.ventanaGashapon = null;
+        this.gashaponActivo = false;
+        this.teclaGashapon = null;
+        this.ultimoMensajeGashapon = mensaje;
+        this.mostrarResultadoGashapon(resultado, mensaje);
+        this.actualizarPantalla();
+    }
 
-    this.actualizarPantalla();
+    mostrarResultadoGashapon(resultado, mensaje) {
+        this.resultadoGashaponActivo = true;
+        let fondo = this.add.rectangle(328, 188, 656, 376, 0x000000, 0.55).setInteractive();
+        let imagen = this.add.image(0, 0, 'gash_resultado_' + resultado).setDisplaySize(320, 240);
+        // la cartela de proteccion está a la derecha, las otras debajo
+        let x = resultado === 'proteccion' ? 54 : 0;
+        let y = resultado === 'proteccion' ? 26 : 65;
+        if (resultado === 'fallo') y = 70;
+        let detalle = resultado === 'fallo' ? '¡A la próxima!' : mensaje;
+        let texto = this.crearTexto(x, y, detalle, 15, '#241b1b', true).setOrigin(0.5);
+        let premio = this.add.container(328, 188, [imagen, texto]);
+        let grupo = this.add.container(0, 0, [fondo, premio]).setDepth(1100);
+        premio.setScale(0.7);
+        this.tweens.add({ targets: premio, scale: 1, duration: 150, ease: 'Back.Out' });
+        this.time.delayedCall(1200, () => {
+            grupo.destroy();
+            this.resultadoGashaponActivo = false;
+            this.actualizarPantalla();
+        });
+    }
 
-}
+    accionJugador(indice) {
+        if (this.gashaponActivo || this.resultadoGashaponActivo) return;
+        this.ultimoMensajeGashapon = '';
+        if (this.combate.resultado !== null) {
+            return;
+        }
 
-update() {
+        if (this.combate.turno !== 'jugador') {
+            return;
+        }
 
-    if (
-        this.gashaponActivo &&
-        this.temporizadorGashapon !== null
-    ) {
+        let ataque = this.combate.ataquesJugador[indice];
 
-        // consultamos el tiempo restante en segundos
-        let tiempo = this.temporizadorGashapon.getRemainingSeconds();
+        //DIFERENCIA DE CARTAS
+        if (ataque.familia === 'Aura') {
 
-        // mostramos una cifra decimal
-        this.textoTiempoGashapon.setText(
-            tiempo.toFixed(1) + ' s'
+        this.scene.launch('auraCarcassonealQTE', 
+            {
+                dificultad: ataque.dificultad,
+
+                finalizar: (calidad) => {
+                    this.scene.resume();
+                    this.resolverAtaqueJugador(indice, calidad);
+                }
+            }
         );
-    }
-}
 
-accionJugador(indice) {
-    if (this.combate.resultado !== null) {
+        this.scene.pause();
         return;
-    }
-
-    if (this.combate.turno !== 'jugador') {
-        return;
-    }
-
-    let ataque = this.combate.ataquesJugador[indice];
-
-    //DIFERENCIA DE CARTAS
-    if (ataque.familia === 'Aura') {
-
-    this.scene.launch('auraCarcassonealQTE', 
-        {
-            dificultad: ataque.dificultad,
-
-            finalizar: (calidad) => {
-                this.scene.resume();
-                this.resolverAtaqueJugador(indice, calidad);
-            }
         }
-    );
+        else if(ataque.familia === 'Pose') {
+            this.scene.launch('copyQTE', 
+            {
+                dificultad: ataque.dificultad,
 
-    this.scene.pause();
-    return;
-    }
-    else if(ataque.familia === 'Pose') {
-        this.scene.launch('copyQTE', 
-        {
-            dificultad: ataque.dificultad,
-
-            finalizar: (calidad) => {
-                this.scene.resume();
-                this.resolverAtaqueJugador(indice, calidad);
+                finalizar: (calidad) => {
+                    this.scene.resume();
+                    this.resolverAtaqueJugador(indice, calidad);
+                }
             }
-        }
-    );
-
-    this.scene.pause();
-    return;
-    }
-    else if(ataque.familia === 'Mirada') {
-        this.scene.launch('barQTE', 
-        {
-            dificultad: ataque.dificultad,
-
-            finalizar: (calidad) => {
-                this.scene.resume();
-                this.resolverAtaqueJugador(indice, calidad);
-            }
-        }
-    );
-
-    this.scene.pause();
-    return;
-    }
-
-    //de momento simula el QTE del jugador hasta que los tengamos que así podía probarlo
-    let calidad = this.calidadPrueba;
-
-    // solo hay aleatoriedad si no hemos elegido un modo concreto (testeo mas facil)
-    if (calidad === 'aleatorio') {
-        calidad = sorteoCalidad(ataque);
-    }
-
-   this.resolverAtaqueJugador(indice,calidad);
-}
-
-accionEnemigo() {
-    let aceptado = this.combate.ejecutarIntencionEnemiga();
-
-    if (!aceptado) {
-        return;
-    }
-
-    let accion = this.combate.ultimaAccion;
-
-    if (accion.tipo === 'congelado') {
-        this.textoAccionEnemigo.setText(
-            'Enemigo: pierde su acción por Hielo'
         );
+
+        this.scene.pause();
+        return;
+        }
+        else if(ataque.familia === 'Mirada') {
+            this.scene.launch('barQTE', 
+            {
+                dificultad: ataque.dificultad,
+
+                finalizar: (calidad) => {
+                    this.scene.resume();
+                    this.resolverAtaqueJugador(indice, calidad);
+                }
+            }
+        );
+
+        this.scene.pause();
+        return;
+        }   
     }
-    else if (accion.tipo === 'sobrepensar') {
-        if (accion.objetivo === null) {
+
+    accionEnemigo() {
+        let aceptado = this.combate.ejecutarIntencionEnemiga();
+
+        if (!aceptado) {
+            return;
+        }
+
+        let accion = this.combate.ultimaAccion;
+
+        if (accion.tipo === 'congelado') {
             this.textoAccionEnemigo.setText(
-                'Enemigo: Sobrepensar sin efecto'
+                'Enemigo: pierde su acción por Hielo'
             );
         }
-        else {
-            let objetivo = accion.objetivo;
-
-            this.textoAccionEnemigo.setText(
-                'Sobrepensar: ' + objetivo.familia + ' / ' +
-                objetivo.dificultadAnterior + ' -> ' +
-                objetivo.dificultadNueva
-            );
-        }
-}
-    else {
-        let textoBloqueo = '';
-
-        if (accion.danioBloqueado > 0) {
-            textoBloqueo = ' | Bloqueado: ' + accion.danioBloqueado;
-        }
-
-        this.textoAccionEnemigo.setText(
-            'Enemigo: ' + accion.familia + ' / ' +
-            accion.dificultad + ' / ' + accion.calidad +
-            ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
-            textoBloqueo
-        );
-    }
-
-    this.actualizarPantalla();
-}
-
-//refleja toda la información del combate en pantalla, es el feedback visual de momento
-//de info de combate y de botones
-actualizarPantalla() {
-
-    /**Favor del publico */
-    // destacamos la posición actual del favor
-    for (let marca of this.marcasFavor) {
-
-        if (marca.valor === this.combate.favorPublico) {
-
-            let color = 0xffd166;
-
-            if (marca.valor > 0) {
-                color = 0x80ed99;
-            }
-            else if (marca.valor < 0) {
-                color = 0xff7777;
-            }
-
-            marca.fondo.setFillStyle(color);
-            marca.texto.setColor('#182033');
-        }
-        else {
-            marca.fondo.setFillStyle(0x26374e);
-            marca.texto.setColor('#b6c2d4');
-        }
-    }
-
-    //proteccion
-    if (this.combate.proteccionActiva) {
-    this.textoProteccion.setText('Protección: bloqueo activo');
-    this.textoProteccion.setColor('#75d5ff');
-    }
-    else if (this.combate.puedeUsarProteccion()) {
-        this.textoProteccion.setText('Usar protección');
-        this.textoProteccion.setColor('#80ed99');
-    }
-    else if (this.combate.proteccionCargada) {
-        this.textoProteccion.setText('Protección cargada (no disponible)');
-        this.textoProteccion.setColor('#aaaaaa');
-    }
-    else {
-        this.textoProteccion.setText(
-            'Protección: ' + this.combate.rachaPerfectos + '/2 Perfectos'
-        );
-
-        this.textoProteccion.setColor('#aaaaaa');
-    }
-
-    //intencion enemiga
-    if (this.combate.resultado !== null) {
-    this.textoIntencion.setText('Intención: combate terminado');
-    }
-    else if (this.combate.intencionEnemigo.tipo === 'sobrepensar') {
-        this.textoIntencion.setText(
-            'Intención: Sobrepensar (subirá una dificultad; sin daño)'
-        );
-    }
-    else {
-        let intencion = this.combate.intencionEnemigo;
-
-        let danioMaximo = intencion.danioMaximo;
-
-        // añadimos el bonus si el público favorece al enemigo
-        if (this.combate.favorPublico === -2) {
-            danioMaximo++;
-        }
-
-        this.textoIntencion.setText(
-            'Intención: ' + intencion.ataque.familia + ' / ' +
-            intencion.ataque.dificultad + ' / hasta ' +
-            danioMaximo + ' de daño'
-        );
-    }
-
-    // colores para los estados
-    let coloresEstado = {
-        fuego: '#ffad60',
-        hielo: '#b3e5fc',
-        veneno: '#c29afa'
-    };
-
-    this.textoMarca.setColor(
-        coloresEstado[this.combate.marcaEnemigo] || '#aaaaaa'
-    );
-
-    this.textoVeneno.setColor(coloresEstado.veneno);
-
-    //marca de estado
-    if (this.combate.marcaEnemigo === null) {
-    this.textoMarca.setText('Marca enemiga: ninguna');
-    }
-    else {
-        this.textoMarca.setText(
-            'Marca enemiga: ' + this.combate.marcaEnemigo +
-            ' (hasta tu siguiente acción)'
-        );
-    }
-
-    //gestion del veneno
-    if (this.combate.venenoPendiente && this.combate.resultado === null) {
-    this.textoVeneno.setText(
-        'Veneno: 4 Aura al próximo turno'
-    );
-    }
-    else if (this.combate.danioVenenoTurno > 0) {
-        this.textoVeneno.setText(
-            'Veneno: -' + this.combate.danioVenenoTurno +
-            ' Aura al comenzar este turno'
-        );
-    }
-    else {
-        this.textoVeneno.setText('Veneno: inactivo');
-    }
-
-
-    
-    // Colores para reconocer la dificultad y el elemento de cada carta.
-    let coloresDificultad = {
-        facil: '#80ed99',
-        media: '#ffd166',
-        dificil: '#ff7777'
-    };
-
-    let coloresElemento = {
-        fuego: '#ffad60',
-        hielo: '#b3e5fc',
-        veneno: '#c29afa'
-    };
-
-    //bucle generador de cartas
-    for (let i = 0; i < this.botonesAtaque.length; i++) {
-        let ataque = this.combate.ataquesJugador[i];
-
-        this.botonesAtaque[i].setText(
-            ataque.familia + '\n\n' +
-            'Daño base: ' + ataque.danioBase
-        );
-        this.botonesAtaque[i].setColor('#ffffff');
-
-        let dificultad = ataque.dificultad;
-        let color = coloresDificultad[ataque.dificultad];
-
-        // El rosa distingue la dificultad aumentada por Sobrepensar.
-        if (ataque.sobrepensado) {
-            dificultad = ataque.dificultadBase + ' -> ' + ataque.dificultad;
-            color = '#ff8fbc';
-        }
-
-        this.textosDificultad[i].setText(dificultad);
-        this.textosDificultad[i].setColor(color);
-
-        this.textosElemento[i].setText('Elemento: ' + ataque.elemento);
-        this.textosElemento[i].setColor(coloresElemento[ataque.elemento]);
-    }
-
-    this.barraJugador.scaleX = this.combate.auraJugador/this.combate.auraMaximaJugador;
-    this.barraEnemigo.scaleX = this.combate.auraEnemigo/this.combate.auraMaximaEnemigo;
-    this.textoJugador.setText(
-        'Aura del jugador: ' + this.combate.auraJugador+'/'+this.combate.auraMaximaJugador
-    );
-
-    this.textoEnemigo.setText(
-        'Aura del enemigo: ' + this.combate.auraEnemigo+'/'+this.combate.auraMaximaEnemigo
-    );
-
-    
-    if(this.combate.resultado==='victoria'){
-        this.textoTurno.setText('VICTORIA');    
-    }
-    else if (this.combate.resultado ==='derrota'){
-        this.textoTurno.setText('DERROTA')
-    }
-    else{
-        this.textoTurno.setText('Turno: ' + this.combate.turno);
-
-    }
-
-    //<- Menu ppal
-    this.botonMenu.setVisible(
-        this.combate.resultado!==null
-    )
-
-    this.textoCalidadPrueba.setVisible(
-    this.combate.resultado === null
-    );
-
-    this.textoDefensaPrueba.setVisible(
-        this.combate.resultado === null
-    );
-
-    // mostramos la oportunidad cuando el combate la haya preparado
-    if (
-        this.combate.resultado === null &&
-        this.combate.turno === 'jugador' &&
-        this.combate.bonusGashapon !== null
-    )
-    {
-        this.mostrarGashapon();
-    }
-    this.actualizarHudGashapon();
-}
-
-reiniciarCombate(){
-    this.scene.restart({auraMaximaJugador:125,
-        auraMaximaEnemigo:125
-    });
-}
-
-volverAlMenu(){
-    if(this.combate.resultado===null){
-        return;
-    }
-
-    this.scene.start('mainMenu')
-}
-
-// Cambia el resultado de prueba sin consumir el turno.
-cambiarCalidadPrueba() {
-    if (this.calidadPrueba === 'aleatorio') {
-        this.calidadPrueba = 'perfecto';
-    }
-    else if (this.calidadPrueba === 'perfecto') {
-        this.calidadPrueba = 'bien';
-    }
-    else if (this.calidadPrueba === 'bien') {
-        this.calidadPrueba = 'fallo';
-    }
-    else {
-        this.calidadPrueba = 'aleatorio';
-    }
-
-    this.textoCalidadPrueba.setText(
-        'QTE simulado: ' + this.calidadPrueba + ' (clic)'
-    );
-}
-
-accionProteccion() {
-    if (this.combate.puedeUsarProteccion() === false) {
-        return;
-    }
-
-    this.scene.launch('discord', 
-        { 
-            finalizar: (acierto) => {
-            this.scene.resume();
-            let aceptado = this.combate.usarProteccion(acierto);
-
-            if (!aceptado) {
-                return;
-            }
-
-            if (acierto) {
-                this.textoAccionJugador.setText(
-                    'Defensa: acierto. Bloqueo preparado.'
+        else if (accion.tipo === 'sobrepensar') {
+            if (accion.objetivo === null) {
+                this.textoAccionEnemigo.setText(
+                    'Enemigo: Sobrepensar sin efecto'
                 );
             }
             else {
-                this.textoAccionJugador.setText(
-                    'Defensa: fallo. Carga consumida.'
+                let objetivo = accion.objetivo;
+
+                this.textoAccionEnemigo.setText(
+                    'Sobrepensar: ' + objetivo.familia + ' / ' +
+                    objetivo.dificultadAnterior + ' -> ' +
+                    objetivo.dificultadNueva
                 );
             }
+    }
+        else {
+            let textoBloqueo = '';
 
-            this.textoAccionEnemigo.setText('');
-            this.actualizarPantalla();
+            if (accion.danioBloqueado > 0) {
+                textoBloqueo = ' | Bloqueado: ' + accion.danioBloqueado;
+            }
 
-            this.time.delayedCall(800, this.accionEnemigo, [], this);
+            this.textoAccionEnemigo.setText(
+                'Enemigo: ' + accion.familia + ' / ' +
+                accion.dificultad + ' / ' + accion.calidad +
+                ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
+                textoBloqueo
+            );
+        }
+
+        this.actualizarPantalla();
+    }
+
+    actualizarPantalla() {
+
+        /**Favor del publico */
+        // destacamos la posición actual del favor
+        for (let marca of this.marcasFavor) {
+
+            if (marca.valor === this.combate.favorPublico) {
+
+                let color = 0xffd166;
+
+                if (marca.valor > 0) {
+                    color = 0x80ed99;
+                }
+                else if (marca.valor < 0) {
+                    color = 0xff7777;
+                }
+
+                marca.fondo.setFillStyle(color);
+                marca.texto.setColor('#182033');
+            }
+            else {
+                marca.fondo.setFillStyle(0x26374e);
+                marca.texto.setColor('#b6c2d4');
             }
         }
-    );
-    this.scene.pause();
-}
 
-cambiarDefensaPrueba() {
-    if (this.defensaPrueba === 'aleatorio') {
-        this.defensaPrueba = 'acierto';
-    }
-    else if (this.defensaPrueba === 'acierto') {
-        this.defensaPrueba = 'fallo';
-    }
-    else {
-        this.defensaPrueba = 'aleatorio';
-    }
+        //proteccion
+        if (this.combate.proteccionActiva) {
+        this.textoProteccion.setText('Protección: bloqueo activo');
+        this.textoProteccion.setColor('#75d5ff');
+        }
+        else if (this.combate.puedeUsarProteccion()) {
+            this.textoProteccion.setText('Usar protección');
+            this.textoProteccion.setColor('#80ed99');
+        }
+        else if (this.combate.proteccionCargada) {
+            this.textoProteccion.setText('Protección cargada (no disponible)');
+            this.textoProteccion.setColor('#aaaaaa');
+        }
+        else {
+            this.textoProteccion.setText(
+                'Protección: ' + this.combate.rachaPerfectos + '/2 Perfectos'
+            );
 
-    this.textoDefensaPrueba.setText(
-        'Defensa simulada: ' + this.defensaPrueba + ' (clic)'
-    );
-    }
+            this.textoProteccion.setColor('#aaaaaa');
+        }
 
-crearPanelesCombate() {
-    // Arena y suelo.
-    this.add.rectangle(16, 52, 624, 126, 0x202d45)
-        .setOrigin(0, 0).setStrokeStyle(1, 0x526078).setDepth(-20);
+        //intencion enemiga
+        if (this.combate.resultado !== null) {
+        this.textoIntencion.setText('Intención: combate terminado');
+        }
+        else if (this.combate.intencionEnemigo.tipo === 'sobrepensar') {
+            this.textoIntencion.setText(
+                'Intención: Sobrepensar (subirá una dificultad; sin daño)'
+            );
+        }
+        else {
+            let intencion = this.combate.intencionEnemigo;
 
-    this.add.rectangle(17, 145, 622, 32, 0x30424b)
-        .setOrigin(0, 0).setDepth(-19);
+            let danioMaximo = intencion.danioMaximo;
 
-    // Panel de intención.
-    this.add.rectangle(220, 60, 216, 78, 0x131d2d)
-        .setOrigin(0, 0).setStrokeStyle(1, 0x8b744d).setDepth(-18);
+            // añadimos el bonus si el público favorece al enemigo
+            if (this.combate.favorPublico === -2) {
+                danioMaximo++;
+            }
 
-    this.add.text(328, 10, 'PLAZA DEL MEWING', {
-        fontSize: '12px',
-        color: '#e0ad58'
-    }).setOrigin(0.5, 0);
+            this.textoIntencion.setText(
+                'Intención: ' + intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + ' / hasta ' +
+                danioMaximo + ' de daño'
+            );
+        }
 
-    // Fondos de las tres cartas ofensivas.
-    this.fondosAtaque = [];
+        // colores para los estados
+        let coloresEstado = {
+            fuego: '#ffad60',
+            hielo: '#b3e5fc',
+            veneno: '#c29afa'
+        };
 
-    for (let i = 0; i < this.combate.ataquesJugador.length; i++) {
-        let fondo = this.add.rectangle(
-            16 + i * 152, 244, 144, 88, 0x172334
-        ).setOrigin(0, 0)
-         .setStrokeStyle(1, 0x526078)
-         .setDepth(-10);
-
-        fondo.setInteractive({ useHandCursor: true });
-
-        fondo.on('pointerdown', () => {
-            this.accionJugador(i);
-        });
-
-        this.fondosAtaque.push(fondo);
-    }
-
-    // Panel separado para la defensa.
-    this.fondoProteccion = this.add.rectangle(
-        480, 244, 160, 88, 0x142b2b
-    ).setOrigin(0, 0)
-     .setStrokeStyle(1, 0x77ad9f)
-     .setDepth(-10);
-
-    this.add.text(492, 252, 'IMPROVISACIÓN\nPROTECTORA', {
-        fontSize: '10px',
-        color: '#b6d9d0'
-    });
-
-    this.add.text(492, 316, 'Consume el turno', {
-        fontSize: '9px',
-        color: '#aeb9c9'
-    });
-    }
-
-ordenarInterfazCombate() {
-    this.textoJugador.setPosition(16, 12)
-        .setStyle({ fontSize: '12px' });
-
-    this.textoEnemigo.setPosition(440, 12)
-        .setStyle({ fontSize: '12px' });
-
-    this.fondoBarraJugador.setPosition(16, 34);
-    this.barraJugador.setPosition(16, 34);
-    this.fondoBarraEnemigo.setPosition(440, 34);
-    this.barraEnemigo.setPosition(440, 34);
-
-    this.textoTurno.setPosition(328, 28)
-        .setOrigin(0.5, 0)
-        .setStyle({ fontSize: '11px', color: '#e0ad58' });
-
-    this.textoIntencion.setPosition(230, 67)
-        .setStyle({
-            fontSize: '11px',
-            wordWrap: { width: 196 },
-            align: 'center'
-        });
-
-    this.textoAccionJugador.setPosition(16, 184)
-        .setStyle({ fontSize: '11px' });
-
-    this.textoAccionEnemigo.setPosition(16, 202)
-        .setStyle({ fontSize: '11px' });
-
-    this.textoMarca.setPosition(16, 224)
-        .setStyle({ fontSize: '11px' });
-
-    this.textoVeneno.setPosition(380, 224)
-        .setStyle({ fontSize: '11px' });
-
-    for (let i = 0; i < this.botonesAtaque.length; i++) {
-        this.botonesAtaque[i].setPosition(28 + i * 152, 254)
-            .setStyle({
-                fontSize: '12px',
-                wordWrap: { width: 120 }
-            });
-    }
-
-    this.textoProteccion.setPosition(492, 280)
-        .setStyle({
-            fontSize: '11px',
-            wordWrap: { width: 136 }
-        });
-
-    this.textoCalidadPrueba.setPosition(16, 354)
-        .setStyle({ fontSize: '12px' });
-
-    this.textoDefensaPrueba.setPosition(320, 354)
-        .setStyle({ fontSize: '12px' });
-
-    this.botonReinicio.setPosition(584, 354)
-        .setStyle({ fontSize: '12px' })
-        .setText('Reiniciar');
-
-    this.botonMenu.setPosition(16, 352)
-        .setStyle({ fontSize: '11px' })
-        .setText('Volver al menú');
-}
-
-
-resolverAtaqueJugador(indice,calidad){
-     let aceptado = this.combate.usarAtaqueJugador(
-        indice,
-        calidad
-    );
-
-    if (!aceptado) {
-        return;
-    }
-
-    let accion = this.combate.ultimaAccion;
-    let textoCombo = '';
-
-    if (accion.combo === 'fuego') { 
-        textoCombo = ' | Fuego: +50%';
-    }
-    else if (accion.combo === 'hielo') { 
-    textoCombo = ' | Hielo: congela';
-    }
-    else if (accion.combo === 'veneno' && accion.danioVeneno > 0) {
-    textoCombo = ' | Veneno: -' + accion.danioVeneno + ' ahora';
-    }
-
-    this.textoAccionJugador.setText(
-        'Jugador: ' + accion.familia + ' / ' +
-        accion.dificultad + ' / ' + accion.calidad +
-        ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
-        textoCombo
-    );
-
-    this.textoAccionEnemigo.setText('');
-
-    this.actualizarPantalla();
-
-    //aquí solo hay respuesta si la pelea continua y el turno es del enemigo
-    if (
-        this.combate.resultado === null &&
-        this.combate.turno === 'enemigo'
-    ) {
-        this.time.delayedCall(
-            800, this.accionEnemigo, [], this
+        this.textoMarca.setColor(
+            coloresEstado[this.combate.marcaEnemigo] || '#aaaaaa'
         );
-    }
-}
 
-mostrarGashapon() {
+        this.textoVeneno.setColor(coloresEstado.veneno);
 
-    if (this.gashaponActivo || this.combate.bonusGashapon === null) {
-        return;
-    }
-
-    this.gashaponActivo = true;
-
-    let teclas = ['A', 'S', 'D', 'F'];
-    let indice = Phaser.Math.Between(0, teclas.length - 1);
-
-    this.teclaGashapon = teclas[indice];
-
-    let bonus = this.combate.bonusGashapon;
-
-    // oscurecemos el combate mientras aparece la oportunidad
-    let fondo = this.add.rectangle(
-        328, 188, 656, 376, 0x000000, 0.85
-    ).setInteractive();
-
-    let titulo = this.add.text(328, 105, '¡GASHAPON!', {
-        fontSize: '30px',
-        color: '#ffd166'
-    }).setOrigin(0.5);
-
-    let textoBonus = this.add.text(328, 165, bonus.toUpperCase(), {
-        fontSize: '22px',
-        color: '#ffffff'
-    }).setOrigin(0.5);
-
-    let textoTecla = this.add.text(
-    328, 225,
-    'Pulsa ' + this.teclaGashapon,
-    {
-        fontSize: '20px',
-        color: '#80ed99'
-    }
-    ).setOrigin(0.5);
-
-    // guardamos el texto para actualizar la cuenta atras
-    this.textoTiempoGashapon = this.add.text(
-        328, 265,
-        '2.0 s',
-        {
-            fontSize: '24px',
-            color: '#ffd166'
+        //marca de estado
+        if (this.combate.marcaEnemigo === null) {
+        this.textoMarca.setText('');
         }
-    ).setOrigin(0.5);
+        else {
+            this.textoMarca.setText(
+                'Marca enemiga: ' + this.combate.marcaEnemigo +
+                ' (hasta tu siguiente acción)'
+            );
+        }
 
-    // agrupamos los elementos para eliminarlos juntos
-    this.ventanaGashapon = this.add.container(
-        0, 0, [
-            fondo,
-            titulo,
-            textoBonus,
-            textoTecla,
-            this.textoTiempoGashapon
-        ]
-    );
+        //gestion del veneno
+        if (this.combate.venenoPendiente && this.combate.resultado === null) {
+        this.textoVeneno.setText(
+            'Veneno: 4 Aura al próximo turno'
+        );
+        }
+        else if (this.combate.danioVenenoTurno > 0) {
+            this.textoVeneno.setText(
+                'Veneno: -' + this.combate.danioVenenoTurno +
+                ' Aura al comenzar este turno'
+            );
+        }
+        else {
+            this.textoVeneno.setText('');
+        }
 
-    this.ventanaGashapon.setDepth(1000);
 
-    // si se acaba el tiempo, perdemos la oportunidad
-    this.temporizadorGashapon = this.time.delayedCall(2000, () => {
-        this.finalizarGashapon(false);
-    });
-}
+        
+        // Colores para reconocer la dificultad y el elemento de cada carta.
+        let coloresDificultad = {
+            facil: '#80ed99',
+            media: '#ffd166',
+            dificil: '#ff7777'
+        };
 
-comprobarTeclaGashapon(evento) {
+        let coloresElemento = {
+            fuego: '#ffad60',
+            hielo: '#b3e5fc',
+            veneno: '#c29afa'
+        };
 
-    if (!this.gashaponActivo) {
-        return;
+        //bucle generador de cartas
+        for (let i = 0; i < this.botonesAtaque.length; i++) {
+            let ataque = this.combate.ataquesJugador[i];
+
+            this.botonesAtaque[i].setText(
+                ataque.familia
+            );
+            this.botonesAtaque[i].setColor('#ffffff');
+            this.textosDanio[i].setText('Daño base: ' + ataque.danioBase);
+
+            let dificultad = ataque.dificultad;
+            let color = coloresDificultad[ataque.dificultad];
+
+            // El rosa distingue la dificultad aumentada por Sobrepensar.
+            if (ataque.sobrepensado) {
+                dificultad = ataque.dificultadBase + ' -> ' + ataque.dificultad;
+                color = '#ff8fbc';
+            }
+
+            this.textosDificultad[i].setText(dificultad);
+            this.textosDificultad[i].setColor(color);
+
+            this.textosElemento[i].setText('Elemento: ' + ataque.elemento);
+            this.textosElemento[i].setColor(coloresElemento[ataque.elemento]);
+        }
+
+        this.barraJugador.scaleX = this.combate.auraJugador/this.combate.auraMaximaJugador;
+        this.barraEnemigo.scaleX = this.combate.auraEnemigo/this.combate.auraMaximaEnemigo;
+        this.textoJugador.setText(
+            'Aura del jugador: ' + this.combate.auraJugador+'/'+this.combate.auraMaximaJugador
+        );
+
+        this.textoEnemigo.setText(
+            'Aura del enemigo: ' + this.combate.auraEnemigo+'/'+this.combate.auraMaximaEnemigo
+        );
+
+        
+        if(this.combate.resultado==='victoria'){
+            this.textoTurno.setText('VICTORIA');    
+        }
+        else if (this.combate.resultado ==='derrota'){
+            this.textoTurno.setText('DERROTA')
+        }
+        else{
+            this.textoTurno.setText('Turno: ' + this.combate.turno);
+
+        }
+
+        //<- Menu ppal
+        this.botonMenu.setVisible(
+            this.combate.resultado!==null
+        )
+
+        
+
+        // mostramos la oportunidad cuando el combate la haya preparado
+        if (
+            this.combate.resultado === null &&
+            this.combate.turno === 'jugador' &&
+            this.combate.bonusGashapon !== null
+        )
+        {
+            this.mostrarGashapon();
+        }
+        this.actualizarHudGashapon();
+        let disponible = this.combate.resultado === null && this.combate.turno === 'jugador' && !this.gashaponActivo && !this.resultadoGashaponActivo;
+        for (let fondo of this.fondosAtaque) {
+            fondo.setFillStyle(disponible ? 0x172334 : 0x202837);
+        }
+        this.fondoProteccion.setStrokeStyle(1, disponible && this.combate.puedeUsarProteccion() ? 0x80ed99 : 0x526078);
     }
 
-    let teclaPulsada = evento.key.toUpperCase();
-
-    if (teclaPulsada === this.teclaGashapon) {
-        this.finalizarGashapon(true);
-    }
-}
-
-finalizarGashapon(acierto) {
-
-    if (!this.gashaponActivo) {
-        return;
-    }
-
-    let bonus = this.combate.bonusGashapon;
-
-    this.combate.resolverGashapon(acierto);
-
-    if (acierto) {
-        this.mostrarResultadoGashapon(bonus);
-    }
-    else {
-        this.mostrarResultadoGashapon('fallo');
-    }
-
-    // detenemos el temporizador si sigue activo
-    if (this.temporizadorGashapon !== null) {
-        this.temporizadorGashapon.remove(false);
-        this.temporizadorGashapon = null;
-    }
-
-    this.ventanaGashapon.destroy();
-
-    this.gashaponActivo = false;
-    this.teclaGashapon = null;
-
-    console.log('Gashapon:', acierto ? 'ACIERTO' : 'FALLO');
-
-    this.actualizarPantalla();
-}
-
-mostrarResultadoGashapon(resultado) {
-
-    let claveImagen = '';
-
-    if (resultado === 'recuperacion') {
-        claveImagen = 'gashaponRecuperacion';
-    }
-    else if (resultado === 'impulso') {
-        claveImagen = 'gashaponImpulso';
-    }
-    else if (resultado === 'proteccion') {
-        claveImagen = 'gashaponProteccion';
-    }
-    else {
-        claveImagen = 'gashaponFallo';
-    }
-
-    let imagen = this.add.image(328, 120, claveImagen)
-        .setDepth(1100)
-        .setScale(0.8);
-
-    this.time.delayedCall(1000, () => {
-        imagen.destroy();
-    });
-}
-
-crearMedidorFavor() {
-
-    this.add.text(328, 145, 'FAVOR DEL PÚBLICO', {
-        fontSize: '10px',
-        fontFamily: 'Arial',
-        color: '#ffd166'
-    }).setOrigin(0.5);
-
-    this.marcasFavor = [];
-
-    // creamos las cinco posiciones del medidor
-    for (let valor = -2; valor <= 2; valor++) {
-
-        let x = 328 + valor * 29;
-
-        let fondo = this.add.rectangle(
-            x, 165, 25, 22, 0x26374e
-        ).setStrokeStyle(1, 0x65758b);
-
-        let numero = valor > 0 ? '+' + valor : String(valor);
-
-        let texto = this.add.text(x, 165, numero, {
-            fontSize: '12px',
-            fontFamily: 'Arial',
-            color: '#b6c2d4'
-        }).setOrigin(0.5);
-
-        this.marcasFavor.push({
-            valor: valor,
-            fondo: fondo,
-            texto: texto
+    reiniciarCombate(){
+        if (this.gashaponActivo || this.resultadoGashaponActivo) return;
+        this.scene.restart({auraMaximaJugador:125,
+            auraMaximaEnemigo:125
         });
     }
-}
 
-crearHudGashapon() {
-
-    // panel situado debajo de la barra de aura del jugador
-    this.fondoHudGashapon = this.add.rectangle(
-        105, 127, 190, 31, 0x26374e
-    ).setStrokeStyle(1, 0xd6ac59);
-
-    // icono provisional hasta incorporar la ilustracion
-    this.iconoHudGashapon = this.add.text(
-        23, 127, '★',
-        {
-            fontSize: '22px',
-            color: '#ffd166'
+    volverAlMenu(){
+        if(this.combate.resultado===null){
+            return;
         }
-    ).setOrigin(0.5);
 
-    this.textoHudGashapon = this.add.text(
-        43, 119, 'GASHAPON',
-        {
-            fontSize: '11px',
-            color: '#ffd166'
+        this.scene.start('mainMenu')
+    }
+
+    accionProteccion() {
+        if (this.gashaponActivo || this.resultadoGashaponActivo) return;
+        if (this.combate.puedeUsarProteccion() === false) {
+            return;
         }
-    );
 
-    this.estadoHudGashapon = this.add.text(
-        43, 132, 'Preparando...',
-        {
-            fontSize: '10px',
-            color: '#ffffff'
+        this.ultimoMensajeGashapon = '';
+        this.scene.launch('discord', 
+            { 
+                finalizar: (acierto) => {
+                this.scene.resume();
+                let aceptado = this.combate.usarProteccion(acierto);
+
+                if (!aceptado) {
+                    return;
+                }
+
+                if (acierto) {
+                    this.textoAccionJugador.setText(
+                        'Defensa: acierto. Bloqueo preparado.'
+                    );
+                }
+                else {
+                    this.textoAccionJugador.setText(
+                        'Defensa: fallo. Carga consumida.'
+                    );
+                }
+
+                this.textoAccionEnemigo.setText('');
+                this.actualizarPantalla();
+
+                this.time.delayedCall(800, this.accionEnemigo, [], this);
+                }
+            }
+        );
+        this.scene.pause();
+    }
+
+    resolverAtaqueJugador(indice,calidad){
+         let aceptado = this.combate.usarAtaqueJugador(
+            indice,
+            calidad
+        );
+
+        if (!aceptado) {
+            return;
         }
-    );
-}
 
+        let accion = this.combate.ultimaAccion;
+        let textoCombo = '';
 
-actualizarHudGashapon() {
+        if (accion.combo === 'fuego') { 
+            textoCombo = ' | Fuego: +50%';
+        }
+        else if (accion.combo === 'hielo') { 
+        textoCombo = ' | Hielo: congela';
+        }
+        else if (accion.combo === 'veneno' && accion.danioVeneno > 0) {
+        textoCombo = ' | Veneno: -' + accion.danioVeneno + ' ahora';
+        }
 
-    let estado = 'Preparando...';
+        this.textoAccionJugador.setText(
+            'Jugador: ' + accion.familia + ' / ' +
+            accion.dificultad + ' / ' + accion.calidad +
+            ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
+            textoCombo
+        );
 
-    if (this.combate.bonusGashapon !== null) {
-        estado = '¡OPORTUNIDAD!';
+        this.textoAccionEnemigo.setText('');
+
+        this.actualizarPantalla();
+
+        //aquí solo hay respuesta si la pelea continua y el turno es del enemigo
+        if (
+            this.combate.resultado === null &&
+            this.combate.turno === 'enemigo'
+        ) {
+            this.time.delayedCall(
+                800, this.accionEnemigo, [], this
+            );
+        }
     }
 
-    // si hay un bonus pendiente lo mostramos en el hud
-    if (this.combate.impulsoGashapon) {
-        estado = 'Impulso: +2 daño';
-    }
-
-    if (this.combate.proteccionGashapon) {
-        estado = 'Protección: -2 daño';
-    }
-
-    // si hay dos bonus pendientes mostramos ambos
-    if (
-        this.combate.impulsoGashapon &&
-        this.combate.proteccionGashapon
-    ) {
-        estado = 'Impulso + Protección';
-    }
-
-    this.estadoHudGashapon.setText(estado);
-}
 }
