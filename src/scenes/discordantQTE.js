@@ -10,6 +10,9 @@ export default class DiscordantQte extends Phaser.Scene{
     }
 
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
         this.calidad = false;
         // Contador inicial
         this.timeleft = this.time.delayedCall(8000, () => {

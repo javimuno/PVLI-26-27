@@ -31,6 +31,9 @@ export default class MainMenu extends Phaser.Scene{
     //creacion de objetos en la escena
     
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
         this.fondo = this.add.image(328, 188, 'fondo');
         this.fondo.setDisplaySize(656, 376);
         

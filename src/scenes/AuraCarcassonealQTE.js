@@ -16,6 +16,9 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
     }
 
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
         this.cameras.main.setBackgroundColor('#182033');
 
         this.add.text(328, 22, 'AURA CARCASSONEAL', {

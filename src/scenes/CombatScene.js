@@ -22,7 +22,9 @@ init(datos={}){
 }
 
 create(){
-
+    // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
     this.cameras.main.setBackgroundColor('#182033')
 
     this.crearPanelesCombate();
@@ -174,6 +176,13 @@ create(){
     this.ordenarInterfazCombate();
     this.crearMedidorFavor();
     this.crearHudGashapon();
+
+    // aumentamos la definicion de los textos
+    for (let objeto of this.children.list) {
+        if (objeto.type === 'Text') {
+            objeto.setResolution(2);
+        }
+    }
 
     // controlamos si hay una oportunidad de gashapon en pantalla
     this.gashaponActivo = false;

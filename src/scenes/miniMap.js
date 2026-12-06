@@ -17,6 +17,25 @@ export default class MiniMap extends Phaser.Scene{
     }
     //creacion de objetos en la escena
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
+
+        // conservamos los bordes del pixel art del mapa
+        let texturasPixelArt = [
+            'miniMapBack',
+            'minimapchar',
+            'fence',
+            'levelPadColor'
+        ];
+
+        for (let clave of texturasPixelArt) {
+            this.textures.get(clave).setFilter(
+                Phaser.Textures.FilterMode.NEAREST
+            );
+        }
+
+        /** */
         this.background = this.add.image(-40,0, 'miniMapBack').setOrigin(0, 0);
         this.background.setDisplaySize(700, 400);
         
