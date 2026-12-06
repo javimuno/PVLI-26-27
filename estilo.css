@@ -223,10 +223,6 @@ h2 em {
   width: 100%;
   aspect-ratio: 656/376; 
 }
-
-#juego-phaser canvas {
+#juego-phaser canvas{
   display: block;
-  max-width: 100%;
-  margin: 0 auto;
-  image-rendering: pixelated;
 }
