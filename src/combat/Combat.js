@@ -495,7 +495,7 @@ export default class Combat {
     }
 
     // ejecuta intencion enemiga
-    ejecutarIntencionEnemiga() {
+    ejecutarIntencionEnemiga(calidadForzada = null) {
         if (this.resultado !== null || this.turno !== 'enemigo') {
             return false;
         }
@@ -532,7 +532,7 @@ export default class Combat {
         }
 
         let ataque = this.intencionEnemigo.ataque;
-        let calidad = sorteoCalidad(ataque);
+        let calidad = calidadForzada || sorteoCalidad(ataque);
 
         this.atacarJugador(ataque.danioBase, calidad, ataque);
 

@@ -1,4 +1,5 @@
 import Combat from '../combat/Combat.js';
+import CombatDebug from './CombatDebug.js';
 
 // muestra el estado del combate y conecta los controles con la logica
 export default class CombatScene extends Phaser.Scene {
@@ -52,6 +53,10 @@ export default class CombatScene extends Phaser.Scene {
         this.crearPanelesCombate();
         this.crearMedidorFavor();
         this.crearHudGashapon();
+
+        // herramienta de pruebas del combate
+        this.combatDebug = new CombatDebug(this);
+
 
         this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
         this.events.once('shutdown', () => {
@@ -256,6 +261,10 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     accionJugador(indice) {
+        if (this.combatDebug.estaAbierto()) {
+            return;
+        }
+
         if (this.gashaponActivo || this.resultadoGashaponActivo) return;
         this.ultimoMensajeGashapon = '';
         if (this.combate.resultado !== null) {
@@ -267,6 +276,16 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         let ataque = this.combate.ataquesJugador[indice];
+
+        // utilizamos la calidad seleccionada si estamos haciendo pruebas
+        if (this.combatDebug.calidadJugador !== null) {
+
+            this.resolverAtaqueJugador(
+                indice, this.combatDebug.calidadJugador
+            );
+
+            return;
+        }
 
         //DIFERENCIA DE CARTAS
         if (ataque.familia === 'Aura') {
@@ -441,7 +460,10 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     accionEnemigo() {
-        let aceptado = this.combate.ejecutarIntencionEnemiga();
+
+        let aceptado = this.combate.ejecutarIntencionEnemiga(
+            this.combatDebug.calidadEnemigo
+        );
 
         if (!aceptado) {
             return;
@@ -680,6 +702,10 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     reiniciarCombate(){
+        if (this.combatDebug.estaAbierto()) {
+            return;
+        }
+
         if (this.gashaponActivo || this.resultadoGashaponActivo) return;
         this.scene.restart({auraMaximaJugador:125,
             auraMaximaEnemigo:125
@@ -695,45 +721,72 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     accionProteccion() {
-        if (this.gashaponActivo || this.resultadoGashaponActivo) return;
+
+        if (this.combatDebug.estaAbierto()) {
+            return;
+        }
+
+        if (this.gashaponActivo || this.resultadoGashaponActivo) {
+            return;
+        }
+
         if (this.combate.puedeUsarProteccion() === false) {
             return;
         }
 
         this.ultimoMensajeGashapon = '';
-        this.scene.launch('discord', 
-            { 
-                finalizar: (acierto) => {
+
+        // comprobamos si queremos forzar el resultado de la defensa
+        if (this.combatDebug.defensa !== null) {
+
+            this.resolverProteccion(this.combatDebug.defensa);
+            return;
+        }
+
+        this.scene.launch('discord', {
+
+            finalizar: (acierto) => {
+
                 this.scene.resume();
-                let aceptado = this.combate.usarProteccion(acierto);
-
-                if (!aceptado) {
-                    return;
-                }
-
-                // limpiamos los resultados de los ataques anteriores
-                this.limpiarDesgloseDanio('jugador');
-                this.limpiarDesgloseDanio('enemigo');
-
-                if (acierto) {
-                    this.textoAccionJugador.setText(
-                        'Defensa: acierto. Bloqueo preparado.'
-                    );
-                }
-                else {
-                    this.textoAccionJugador.setText(
-                        'Defensa: fallo. Carga consumida.'
-                    );
-                }
-
-                this.textoAccionEnemigo.setText('');
-                this.actualizarPantalla();
-
-                this.time.delayedCall(800, this.accionEnemigo, [], this);
-                }
+                this.resolverProteccion(acierto);
             }
-        );
+        });
+
         this.scene.pause();
+    }
+
+
+    resolverProteccion(acierto) {
+
+        let aceptado = this.combate.usarProteccion(acierto);
+
+        if (!aceptado) {
+            return;
+        }
+
+        this.limpiarDesgloseDanio('jugador');
+        this.limpiarDesgloseDanio('enemigo');
+
+        if (acierto) {
+
+            this.textoAccionJugador.setText(
+                'Defensa: acierto. Bloqueo preparado.'
+            );
+        }
+        else {
+
+            this.textoAccionJugador.setText(
+                'Defensa: fallo. Carga consumida.'
+            );
+        }
+
+        this.textoAccionEnemigo.setText('');
+
+        this.actualizarPantalla();
+
+        this.time.delayedCall(
+            800, this.accionEnemigo, [], this
+        );
     }
 
     resolverAtaqueJugador(indice,calidad){
