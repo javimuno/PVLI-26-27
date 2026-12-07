@@ -80,6 +80,9 @@ export default class CombatScene extends Phaser.Scene {
         // dos lineas para las acciones y dos espacios para los estados
         this.textoAccionJugador = this.crearTexto(16, 185, '', 11);
         this.textoAccionEnemigo = this.crearTexto(16, 202, '', 11);
+        // guardamos los textos que componen cada desglose
+        this.desgloseJugador = [];
+        this.desgloseEnemigo = [];
         this.textoMarca = this.crearTexto(16, 224, '', 11, '#ffad60');
         this.textoVeneno = this.crearTexto(340, 224, '', 11, '#c29afa');
 
@@ -120,7 +123,7 @@ export default class CombatScene extends Phaser.Scene {
         this.crearTexto(328, 11, 'FAVOR DEL PÚBLICO', 12, '#ffd166', true).setOrigin(0.5);
         this.marcasFavor = [];
         for (let valor = -2; valor <= 2; valor++) {
-            let x = 328 + valor * 28;
+            let x = 328 - valor * 28;
             let fondo = this.add.rectangle(x, 32, 25, 21, 0x26374e).setStrokeStyle(1, 0x65758b);
             let numero = valor > 0 ? '+' + valor : String(valor);
             let texto = this.crearTexto(x, 32, numero, 12, '#b6c2d4').setOrigin(0.5);
@@ -314,6 +317,129 @@ export default class CombatScene extends Phaser.Scene {
         }   
     }
 
+    limpiarDesgloseDanio(actor) {
+
+        let desglose = actor === 'jugador'
+            ? this.desgloseJugador
+            : this.desgloseEnemigo;
+
+        // eliminamos los textos del ataque anterior
+        for (let texto of desglose) {
+            texto.destroy();
+        }
+
+        desglose.length = 0;
+    }
+
+    mostrarDesgloseDanio(accion) {
+
+        let esJugador = accion.actor === 'jugador';
+
+        let etiqueta = esJugador
+            ? this.textoAccionJugador
+            : this.textoAccionEnemigo;
+
+        let desglose = esJugador
+            ? this.desgloseJugador
+            : this.desgloseEnemigo;
+
+        this.limpiarDesgloseDanio(accion.actor);
+
+        // informacion general del ataque
+        etiqueta.setText(
+            (esJugador ? 'Jugador: ' : 'Enemigo: ') +
+            accion.familia + ' / ' +
+            accion.dificultad + ' / ' +
+            accion.calidad + ' |'
+        );
+
+        // cada parte del daño tiene su propio color
+        let partes = [];
+
+        partes.push({
+            texto: 'QTE ' + accion.danioQTE + '/' + accion.danioBase,
+            color: '#ffffff'
+        });
+
+        if (accion.bonusGashapon > 0) {
+            partes.push({
+                texto: '+' + accion.bonusGashapon + ' Gash.',
+                color: '#ffd166'
+            });
+        }
+
+        if (accion.bonusFuego > 0) {
+            partes.push({
+                texto: '+' + accion.bonusFuego + ' Fuego',
+                color: '#ffad60'
+            });
+        }
+
+        if (accion.bonusFavor > 0) {
+            partes.push({
+                texto: '+' + accion.bonusFavor + ' Favor',
+                color: esJugador ? '#80ed99' : '#ff7777'
+            });
+        }
+
+        if (accion.reduccionGashapon > 0) {
+            partes.push({
+                texto: '-' + accion.reduccionGashapon + ' Gash.',
+                color: '#ffd166'
+            });
+        }
+
+        if (accion.danioBloqueado > 0) {
+            partes.push({
+                texto: '-' + accion.danioBloqueado + ' Bloqueo',
+                color: '#75d5ff'
+            });
+        }
+
+        // resultado final del ataque
+        partes.push({
+            texto: '= ' + accion.danioFinal,
+            color: '#ffffff'
+        });
+
+        if (accion.danioAplicado < accion.danioFinal) {
+            partes.push({
+                texto: '(' + accion.danioAplicado + ' Aura)',
+                color: '#b6c2d4'
+            });
+        }
+
+        // efectos independientes del daño directo
+        if (accion.combo === 'hielo' && this.combate.enemigoCongelado) {
+            partes.push({
+                texto: '| Hielo: congela',
+                color: '#b3e5fc'
+            });
+        }
+
+        if (accion.danioVeneno > 0) {
+            partes.push({
+                texto: '| Veneno: -' + accion.danioVeneno,
+                color: '#c29afa'
+            });
+        }
+
+        // colocamos cada texto a continuacion del anterior
+        let x = etiqueta.x + etiqueta.displayWidth + 5;
+
+        for (let parte of partes) {
+
+            let texto = this.crearTexto(
+                x, etiqueta.y,
+                parte.texto, 11, parte.color
+            );
+
+            desglose.push(texto);
+
+            x += texto.displayWidth + 5;
+        }
+    }
+
     accionEnemigo() {
         let aceptado = this.combate.ejecutarIntencionEnemiga();
 
@@ -322,6 +448,8 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         let accion = this.combate.ultimaAccion;
+
+        this.limpiarDesgloseDanio('enemigo');
 
         if (accion.tipo === 'congelado') {
             this.textoAccionEnemigo.setText(
@@ -343,20 +471,9 @@ export default class CombatScene extends Phaser.Scene {
                     objetivo.dificultadNueva
                 );
             }
-    }
+        }
         else {
-            let textoBloqueo = '';
-
-            if (accion.danioBloqueado > 0) {
-                textoBloqueo = ' | Bloqueado: ' + accion.danioBloqueado;
-            }
-
-            this.textoAccionEnemigo.setText(
-                'Enemigo: ' + accion.familia + ' / ' +
-                accion.dificultad + ' / ' + accion.calidad +
-                ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
-                textoBloqueo
-            );
+            this.mostrarDesgloseDanio(accion);
         }
 
         this.actualizarPantalla();
@@ -594,6 +711,10 @@ export default class CombatScene extends Phaser.Scene {
                     return;
                 }
 
+                // limpiamos los resultados de los ataques anteriores
+                this.limpiarDesgloseDanio('jugador');
+                this.limpiarDesgloseDanio('enemigo');
+
                 if (acierto) {
                     this.textoAccionJugador.setText(
                         'Defensa: acierto. Bloqueo preparado.'
@@ -626,25 +747,11 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         let accion = this.combate.ultimaAccion;
-        let textoCombo = '';
 
-        if (accion.combo === 'fuego') { 
-            textoCombo = ' | Fuego: +50%';
-        }
-        else if (accion.combo === 'hielo') { 
-        textoCombo = ' | Hielo: congela';
-        }
-        else if (accion.combo === 'veneno' && accion.danioVeneno > 0) {
-        textoCombo = ' | Veneno: -' + accion.danioVeneno + ' ahora';
-        }
+        this.mostrarDesgloseDanio(accion);
 
-        this.textoAccionJugador.setText(
-            'Jugador: ' + accion.familia + ' / ' +
-            accion.dificultad + ' / ' + accion.calidad +
-            ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
-            textoCombo
-        );
-
+        // limpiamos el resultado anterior del enemigo
+        this.limpiarDesgloseDanio('enemigo');
         this.textoAccionEnemigo.setText('');
 
         this.actualizarPantalla();

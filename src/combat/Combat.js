@@ -72,6 +72,9 @@ export default class Combat {
 
         let danioMaximo = calcularDanioQTE(danioBase, 'perfecto');
 
+        // guardamos el daño obtenido tras resolver el qte
+        let danioQTE = danio;
+
         // aplicamos el impulso antes del combo elemental
         if (this.impulsoGashapon) {
 
@@ -85,6 +88,9 @@ export default class Combat {
             this.impulsoGashapon = false;
         }
 
+        // daño añadido por el impulso
+        let bonusGashapon = danio - danioQTE;
+
         // Esta elección puede completar un combo de Fuego.
         if (elemento === 'fuego' && this.marcaEnemigo === 'fuego') {
             danioMaximo = Math.round(danioMaximo * 1.5);
@@ -94,6 +100,11 @@ export default class Combat {
             danio = Math.round(danio * 1.5);
         }
         }
+
+        // daño adicional generado por el combo de fuego
+        let bonusFuego = danio - danioQTE - bonusGashapon;
+
+
         /**FAVOR DEL PUBLICO */
         // bonus de daño si el público favorece al jugador
         if (this.favorPublico === 2) {
@@ -104,6 +115,9 @@ export default class Combat {
 
             danioMaximo = danioMaximo + 1;
         }
+
+        // daño añadido por el favor del publico
+        let bonusFavor = danio - danioQTE - bonusGashapon - bonusFuego;
 
         let auraAnterior = this.auraEnemigo;
         this.auraEnemigo = this.auraEnemigo - danio;
@@ -119,7 +133,15 @@ export default class Combat {
             danioBase: danioBase,
             danioMaximo: danioMaximo,
             danioFinal: danio,
-            danioAplicado: auraAnterior - this.auraEnemigo
+            danioAplicado: auraAnterior - this.auraEnemigo,
+
+            // desglose del daño para mostrarlo en pantalla
+            danioQTE: danioQTE,
+            bonusGashapon: bonusGashapon,
+            bonusFuego: bonusFuego,
+            bonusFavor: bonusFavor,
+            reduccionGashapon: 0,
+            danioBloqueado: 0
         };
 
         // actualizamos el favor según el resultado del ataque
@@ -166,6 +188,9 @@ export default class Combat {
         /**FAVOR DEL PUBLICO -> ENEMIGO */
         let danioMaximo = calcularDanioQTE(danioBase, 'perfecto');
 
+        // daño obtenido segun la calidad del ataque enemigo
+        let danioQTE = danio;
+
         // bonus de daño si el público favorece al enemigo
         if (this.favorPublico === -2) {
 
@@ -175,6 +200,9 @@ export default class Combat {
 
             danioMaximo = danioMaximo + 1;
         }
+
+        // daño añadido por el favor del enemigo
+        let bonusFavor = danio - danioQTE;
 
         //bloqueo de daño 
 
@@ -186,6 +214,9 @@ export default class Combat {
             // solo afecta a un ataque
             this.proteccionGashapon = false;
         }
+
+        // daño que hemos evitado gracias al gashapon
+        let reduccionGashapon = danioQTE + bonusFavor - danio;
         
         let danioBloqueado = 0;
 
@@ -214,7 +245,14 @@ export default class Combat {
             danioMaximo: danioMaximo,
             danioFinal: danio,
             danioAplicado: auraAnterior - this.auraJugador,
-            danioBloqueado: danioBloqueado
+            danioBloqueado: danioBloqueado,
+
+            // desglose del daño enemigo
+            danioQTE: danioQTE,
+            bonusGashapon: 0,
+            bonusFuego: 0,
+            bonusFavor: bonusFavor,
+            reduccionGashapon: reduccionGashapon
         };
 
         /**COMPROBACION DE DAÑO DE FAVOR ->BORRAR LUEGO */

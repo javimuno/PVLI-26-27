@@ -86,9 +86,9 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
         // tiempo disponible segun la dificultad
         let tiempos = {
-            facil: 18,
+            facil: 15,
             media: 15,
-            dificil: 12
+            dificil: 15
         };
 
         this.tiempoLimite = tiempos[this.dificultad];
