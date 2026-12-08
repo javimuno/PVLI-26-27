@@ -28,7 +28,7 @@ export default class CombatDebug {
     crearBoton() {
 
         let boton = this.escena.crearTexto(
-            328, 351, 'DEBUG', 12, '#ffd166', true
+            410, 451, 'DEBUG', 14, '#ffd166', true
         ).setOrigin(0.5, 0);
 
         boton.setInteractive({ useHandCursor: true });
@@ -135,6 +135,9 @@ export default class CombatDebug {
         this.panel = this.escena.add.container(
             0, 0, [fondo, marco, titulo]
         ).setDepth(900);
+
+        // adaptamos el panel al nuevo espacio de combate
+        this.panel.setScale(1.25);
 
         let calidades = [null, 'perfecto', 'bien', 'fallo'];
 

@@ -36,9 +36,9 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     create() {
-        // mantenemos el espacio de diseño de 656 x 376
-        this.cameras.main.setZoom(2);
-        this.cameras.main.centerOn(328, 188);
+        // ampliamos el espacio de diseño del combate a 820 x 470
+        this.cameras.main.setZoom(1.6);
+        this.cameras.main.centerOn(410, 235);
         this.cameras.main.setBackgroundColor('#182033');
 
         this.gashaponActivo = false;
@@ -65,84 +65,274 @@ export default class CombatScene extends Phaser.Scene {
         this.actualizarPantalla();
     }
 
-    crearPanelesCombate() {
-        // aura de ambos combatientes
-        this.textoJugador = this.crearTexto(16, 11, '', 12);
-        this.textoEnemigo = this.crearTexto(440, 11, '', 12);
-        this.fondoBarraJugador = this.add.rectangle(16, 34, 200, 8, 0x444444).setOrigin(0);
-        this.barraJugador = this.add.rectangle(16, 34, 200, 8, 0x55cc88).setOrigin(0);
-        this.fondoBarraEnemigo = this.add.rectangle(440, 34, 200, 8, 0x8a210c).setOrigin(0);
-        this.barraEnemigo = this.add.rectangle(440, 34, 200, 8, 0x55cc88).setOrigin(0);
+    
+crearPanelesCombate() {
 
-        // arena reservada para el escenario y los personajes
-        this.add.rectangle(16, 52, 624, 126, 0x202d45).setOrigin(0).setStrokeStyle(1, 0x526078).setDepth(-20);
-        this.add.rectangle(17, 145, 622, 32, 0x30424b).setOrigin(0).setDepth(-19);
-        this.add.rectangle(440, 60, 192, 70, 0x131d2d).setOrigin(0).setStrokeStyle(1, 0x8b744d).setDepth(-18);
-        this.textoIntencion = this.crearTexto(536, 95, '', 12, '#ffd166').setOrigin(0.5);
-        this.textoIntencion.setWordWrapWidth(174).setAlign('center');
-        this.textoTurno = this.crearTexto(328, 161, '', 13, '#ffd166', true).setOrigin(0.5);
+        // hud del jugador
+        this.add.rectangle(16, 10, 264, 64, 0x25394a)
+            .setOrigin(0)
+            .setStrokeStyle(1, 0x7997a1);
 
-        // dos lineas para las acciones y dos espacios para los estados
-        this.textoAccionJugador = this.crearTexto(16, 185, '', 11);
-        this.textoAccionEnemigo = this.crearTexto(16, 202, '', 11);
-        // guardamos los textos que componen cada desglose
+        this.textoJugador = this.crearTexto(
+            28, 17, '', 16, '#ffffff', true
+        );
+
+        this.fondoBarraJugador = this.add.rectangle(
+            28, 39, 240, 12, 0x12252d
+        ).setOrigin(0);
+
+        this.barraJugador = this.add.rectangle(
+            28, 39, 240, 12, 0x55cc88
+        ).setOrigin(0);
+
+        this.crearTexto(
+            28, 56, 'PAQUITO', 12, '#a5c9d7'
+        );
+
+
+        // hud del enemigo
+        this.add.rectangle(540, 10, 264, 64, 0x392f41)
+            .setOrigin(0)
+            .setStrokeStyle(1, 0x96777d);
+
+        this.textoEnemigo = this.crearTexto(
+            552, 17, '', 16, '#ffffff', true
+        );
+
+        this.fondoBarraEnemigo = this.add.rectangle(
+            552, 39, 240, 12, 0x191c29
+        ).setOrigin(0);
+
+        this.barraEnemigo = this.add.rectangle(
+            552, 39, 240, 12, 0xd88585
+        ).setOrigin(0);
+
+
+        // estados elementales asociados al enemigo
+        this.textoMarca = this.crearTexto(
+            552, 55, '', 12, '#ffad60'
+        );
+
+        this.textoVeneno = this.crearTexto(
+            792, 55, '', 12, '#c29afa'
+        ).setOrigin(1, 0);
+
+
+        // espacio reservado para el escenario y los personajes
+        this.add.rectangle(16, 82, 788, 214, 0x202d45)
+            .setOrigin(0)
+            .setStrokeStyle(1, 0x526078)
+            .setDepth(-20);
+
+        // suelo provisional del escenario
+        this.add.rectangle(17, 236, 786, 59, 0x30424b)
+            .setOrigin(0)
+            .setDepth(-19);
+
+
+        // panel de intencion enemiga
+        this.add.rectangle(565, 92, 227, 58, 0x131d2d)
+            .setOrigin(0)
+            .setStrokeStyle(1, 0x8b744d)
+            .setDepth(-18);
+
+        this.textoIntencion = this.crearTexto(
+            678.5, 121, '', 14, '#ffd166'
+        ).setOrigin(0.5);
+
+        this.textoIntencion
+            .setWordWrapWidth(211)
+            .setAlign('center');
+
+
+        // indicador de turno
+        this.add.rectangle(410, 106, 170, 28, 0x172334)
+            .setStrokeStyle(1, 0x8b744d);
+
+        this.textoTurno = this.crearTexto(
+            410, 106, '', 16, '#ffd166', true
+        ).setOrigin(0.5);
+
+
+        // espacio reservado para el desglose de daño
+        this.add.rectangle(16, 304, 788, 62, 0x202c3b)
+            .setOrigin(0)
+            .setStrokeStyle(1, 0x526078);
+
+        this.add.rectangle(28, 335, 764, 1, 0x526078)
+            .setOrigin(0);
+
+        this.textoAccionJugador = this.crearTexto(
+            28, 307, '', 13, '#a5c9d7'
+        );
+
+        this.textoAccionEnemigo = this.crearTexto(
+            28, 337, '', 13, '#cba2b0'
+        );
+
         this.desgloseJugador = [];
         this.desgloseEnemigo = [];
-        this.textoMarca = this.crearTexto(16, 224, '', 11, '#ffad60');
-        this.textoVeneno = this.crearTexto(340, 224, '', 11, '#c29afa');
 
-        // cartas de ataque, con textos separados para cada dato
+
+        // cartas de ataque
         this.botonesAtaque = [];
         this.textosDanio = [];
         this.textosDificultad = [];
         this.textosElemento = [];
         this.fondosAtaque = [];
+
         for (let i = 0; i < this.combate.ataquesJugador.length; i++) {
-            let x = 16 + i * 152;
-            let fondo = this.add.rectangle(x, 245, 144, 88, 0x172334)
-                .setOrigin(0).setStrokeStyle(1, 0x526078).setInteractive({ useHandCursor: true });
+
+            let x = 16 + i * 199;
+
+            let fondo = this.add.rectangle(
+                x, 372, 191, 74, 0x172334
+            ).setOrigin(0)
+            .setStrokeStyle(1, 0x526078)
+            .setInteractive({ useHandCursor: true });
+
             fondo.on('pointerdown', () => this.accionJugador(i));
+
             this.fondosAtaque.push(fondo);
-            this.botonesAtaque.push(this.crearTexto(x + 11, 253, '', 15, '#ffffff', true));
-            this.textosDificultad.push(this.crearTexto(x + 11, 274, '', 12));
-            this.textosDanio.push(this.crearTexto(x + 11, 291, '', 13, '#ffffff', true));
-            this.textosElemento.push(this.crearTexto(x + 11, 309, '', 11));
+
+            // espacio reservado para el futuro icono del ataque
+            this.add.rectangle(
+                x + 10, 383, 46, 52, 0x26374e
+            ).setOrigin(0)
+            .setStrokeStyle(1, 0x526078);
+
+            this.botonesAtaque.push(
+                this.crearTexto(x + 66, 377, '', 16, '#ffffff', true)
+            );
+
+            this.textosDificultad.push(
+                this.crearTexto(x + 66, 395, '', 13)
+            );
+
+            this.textosDanio.push(
+                this.crearTexto(x + 66, 411, '', 13, '#ffffff', true)
+            );
+
+            this.textosElemento.push(
+                this.crearTexto(x + 66, 427, '', 12)
+            );
         }
 
-        this.fondoProteccion = this.add.rectangle(480, 245, 160, 88, 0x142b2b)
-            .setOrigin(0).setStrokeStyle(1, 0x77ad9f).setInteractive({ useHandCursor: true });
-        this.fondoProteccion.on('pointerdown', this.accionProteccion, this);
-        this.crearTexto(492, 253, 'IMPROVISACIÓN\nPROTECTORA', 11, '#b6d9d0', true);
-        this.textoProteccion = this.crearTexto(492, 284, '', 11, '#aaaaaa').setWordWrapWidth(136);
-        this.crearTexto(492, 317, 'Consume el turno', 9, '#aeb9c9');
 
-        this.botonReinicio = this.crearTexto(640, 351, 'Reiniciar', 12).setOrigin(1, 0);
-        this.botonReinicio.setInteractive({ useHandCursor: true });
-        this.botonReinicio.on('pointerdown', this.reiniciarCombate, this);
-        this.botonMenu = this.crearTexto(16, 351, 'Volver al menú', 12);
-        this.botonMenu.setInteractive({ useHandCursor: true });
-        this.botonMenu.on('pointerdown', this.volverAlMenu, this);
+        // carta de improvisacion protectora
+        this.fondoProteccion = this.add.rectangle(
+            613, 372, 191, 74, 0x142b2b
+        ).setOrigin(0)
+        .setStrokeStyle(1, 0x77ad9f)
+        .setInteractive({ useHandCursor: true });
+
+        this.fondoProteccion.on(
+            'pointerdown', this.accionProteccion, this
+        );
+
+        this.crearTexto(
+            625, 377,
+            'IMPROVISACIÓN PROTECTORA',
+            12, '#b6d9d0', true
+        );
+
+        this.textoProteccion = this.crearTexto(
+            625, 399, '', 12, '#aaaaaa'
+        ).setWordWrapWidth(167);
+
+        this.crearTexto(
+            625, 432, 'Consume el turno', 11, '#aeb9c9'
+        );
+
+
+        // botones inferiores
+        this.botonReinicio = this.crearTexto(
+            804, 451, 'Reiniciar', 14
+        ).setOrigin(1, 0);
+
+        this.botonReinicio.setInteractive({
+            useHandCursor: true
+        });
+
+        this.botonReinicio.on(
+            'pointerdown', this.reiniciarCombate, this
+        );
+
+        this.botonMenu = this.crearTexto(
+            16, 451, 'Volver al menú', 14
+        );
+
+        this.botonMenu.setInteractive({
+            useHandCursor: true
+        });
+
+        this.botonMenu.on(
+            'pointerdown', this.volverAlMenu, this
+        );
     }
 
+
     crearMedidorFavor() {
-        this.crearTexto(328, 11, 'FAVOR DEL PÚBLICO', 12, '#ffd166', true).setOrigin(0.5);
+
+        this.crearTexto(
+            410, 20, 'FAVOR DEL PÚBLICO',
+            14, '#ffd166', true
+        ).setOrigin(0.5);
+
         this.marcasFavor = [];
+
         for (let valor = -2; valor <= 2; valor++) {
-            let x = 328 - valor * 28;
-            let fondo = this.add.rectangle(x, 32, 25, 21, 0x26374e).setStrokeStyle(1, 0x65758b);
-            let numero = valor > 0 ? '+' + valor : String(valor);
-            let texto = this.crearTexto(x, 32, numero, 12, '#b6c2d4').setOrigin(0.5);
-            this.marcasFavor.push({ valor: valor, fondo: fondo, texto: texto });
+
+            let x = 410 - valor * 35;
+
+            let fondo = this.add.rectangle(
+                x, 49, 32, 26, 0x26374e
+            ).setStrokeStyle(1, 0x65758b);
+
+            let numero = valor > 0
+                ? '+' + valor
+                : String(valor);
+
+            let texto = this.crearTexto(
+                x, 49, numero, 15, '#b6c2d4'
+            ).setOrigin(0.5);
+
+            this.marcasFavor.push({
+                valor: valor,
+                fondo: fondo,
+                texto: texto
+            });
         }
     }
 
     crearHudGashapon() {
-        // las posiciones corresponden a los huecos del banner de 216 x 72
-        this.add.image(124, 92, 'gash_hud_gashapon').setDisplaySize(216, 72);
-        this.estadoHudGashapon = this.crearTexto(125, 108, '', 10, '#241b1b', true).setOrigin(0.5);
-        this.iconoRuletaGashapon = this.add.image(202, 99, 'gash_icon_recuperacion').setDisplaySize(28, 28);
-        this.iconoImpulsoGashapon = this.add.image(202, 99, 'gash_icon_impulso').setDisplaySize(28, 28).setVisible(false);
-        this.iconoProteccionGashapon = this.add.image(202, 99, 'gash_icon_proteccion').setDisplaySize(28, 28).setVisible(false);
+
+        // indicador compacto de gashapon
+        this.add.rectangle(
+            28, 92, 192, 48, 0x172334
+        ).setOrigin(0)
+        .setStrokeStyle(1, 0x8b744d);
+
+        this.crearTexto(
+            40, 98, 'GASHAPON',
+            13, '#ffd166', true
+        );
+
+        this.estadoHudGashapon = this.crearTexto(
+            40, 117, '', 11, '#ffffff'
+        );
+
+        this.iconoRuletaGashapon = this.add.image(
+            192, 116, 'gash_icon_recuperacion'
+        ).setDisplaySize(28, 28);
+
+        this.iconoImpulsoGashapon = this.add.image(
+            192, 116, 'gash_icon_impulso'
+        ).setDisplaySize(28, 28).setVisible(false);
+
+        this.iconoProteccionGashapon = this.add.image(
+            192, 116, 'gash_icon_proteccion'
+        ).setDisplaySize(28, 28).setVisible(false);
     }
 
     actualizarHudGashapon() {
@@ -161,8 +351,13 @@ export default class CombatScene extends Phaser.Scene {
         this.iconoProteccionGashapon.setVisible(proteccion && !terminado);
         // caben ambos iconos en el mismo hueco si coinciden los dos bonus
         let ambos = impulso && proteccion;
-        this.iconoImpulsoGashapon.setPosition(ambos ? 194 : 202, 99).setDisplaySize(ambos ? 16 : 28, ambos ? 16 : 28);
-        this.iconoProteccionGashapon.setPosition(ambos ? 210 : 202, 99).setDisplaySize(ambos ? 16 : 28, ambos ? 16 : 28);
+        this.iconoImpulsoGashapon
+            .setPosition(ambos ? 178 : 192, 116)
+            .setDisplaySize(ambos ? 22 : 28, ambos ? 22 : 28);
+
+        this.iconoProteccionGashapon
+            .setPosition(ambos ? 202 : 192, 116)
+            .setDisplaySize(ambos ? 22 : 28, ambos ? 22 : 28);
     }
 
     update(time, delta) {
@@ -202,7 +397,9 @@ export default class CombatScene extends Phaser.Scene {
         this.barraTiempoGashapon = this.add.rectangle(203, 298, 250, 12, 0xf3b732).setOrigin(0, 0.5);
         this.ventanaGashapon = this.add.container(0, 0, [fondo, marco, icono, nombre, efecto, tecla,
             this.textoTiempoGashapon, this.barraTiempoGashapon]).setDepth(1000);
-        this.temporizadorGashapon = this.time.delayedCall(2000, () => this.finalizarGashapon(false));
+        // conservamos las dimensiones visuales originales
+        this.ventanaGashapon.setScale(1.25);
+            this.temporizadorGashapon = this.time.delayedCall(2000, () => this.finalizarGashapon(false));
     }
 
     comprobarTeclaGashapon(evento) {
@@ -250,7 +447,9 @@ export default class CombatScene extends Phaser.Scene {
         let detalle = resultado === 'fallo' ? '¡A la próxima!' : mensaje;
         let texto = this.crearTexto(x, y, detalle, 15, '#241b1b', true).setOrigin(0.5);
         let premio = this.add.container(328, 188, [imagen, texto]);
-        let grupo = this.add.container(0, 0, [fondo, premio]).setDepth(1100);
+        let grupo = this.add.container(0, 0, [fondo, premio])
+            .setDepth(1100);
+            grupo.setScale(1.25);
         premio.setScale(0.7);
         this.tweens.add({ targets: premio, scale: 1, duration: 150, ease: 'Back.Out' });
         this.time.delayedCall(1200, () => {
@@ -443,19 +642,20 @@ export default class CombatScene extends Phaser.Scene {
             });
         }
 
-        // colocamos cada texto a continuacion del anterior
-        let x = etiqueta.x + etiqueta.displayWidth + 5;
+        // mostramos el desglose debajo del nombre del ataque
+        let x = etiqueta.x;
+        let y = etiqueta.y + 14;
 
         for (let parte of partes) {
 
             let texto = this.crearTexto(
-                x, etiqueta.y,
-                parte.texto, 11, parte.color
+                x, y,
+                parte.texto, 13, parte.color
             );
 
             desglose.push(texto);
 
-            x += texto.displayWidth + 5;
+            x += texto.displayWidth + 6;
         }
     }
 
@@ -593,21 +793,17 @@ export default class CombatScene extends Phaser.Scene {
         }
         else {
             this.textoMarca.setText(
-                'Marca enemiga: ' + this.combate.marcaEnemigo +
-                ' (hasta tu siguiente acción)'
+                'Marca: ' + this.combate.marcaEnemigo
             );
         }
 
         //gestion del veneno
         if (this.combate.venenoPendiente && this.combate.resultado === null) {
-        this.textoVeneno.setText(
-            'Veneno: 4 Aura al próximo turno'
-        );
+            this.textoVeneno.setText('Veneno: -4 pendiente');
         }
         else if (this.combate.danioVenenoTurno > 0) {
             this.textoVeneno.setText(
-                'Veneno: -' + this.combate.danioVenenoTurno +
-                ' Aura al comenzar este turno'
+                'Veneno: -' + this.combate.danioVenenoTurno
             );
         }
         else {
