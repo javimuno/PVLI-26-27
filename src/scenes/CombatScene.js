@@ -701,14 +701,20 @@ export default class CombatScene extends Phaser.Scene {
         this.fondoProteccion.setStrokeStyle(1, disponible && this.combate.puedeUsarProteccion() ? 0x80ed99 : 0x526078);
     }
 
-    reiniciarCombate(){
+    reiniciarCombate() {
+
         if (this.combatDebug.estaAbierto()) {
             return;
         }
 
-        if (this.gashaponActivo || this.resultadoGashaponActivo) return;
-        this.scene.restart({auraMaximaJugador:125,
-            auraMaximaEnemigo:125
+        if (this.gashaponActivo || this.resultadoGashaponActivo) {
+            return;
+        }
+
+        // reiniciamos con los valores originales del combate
+        this.scene.restart({
+            auraMaximaJugador: this.combate.auraMaximaJugador,
+            auraMaximaEnemigo: this.combate.auraMaximaEnemigo
         });
     }
 
