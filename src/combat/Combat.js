@@ -21,6 +21,7 @@ export default class Combat {
         this.rachaPerfectos=0;
         this.proteccionCargada=false;
         this.proteccionActiva=false;
+        this.arrollo = false;
         this.favorPublico = 0; //favor empieza neutral
 
         //variantes por familia, con la dificultad y el daño base
@@ -159,6 +160,12 @@ console.log('Favor del público:', this.favorPublico);
             danioBloqueado = danio;
             danio = 0;
             this.proteccionActiva = false;
+        }
+
+        //aumento de daño por Arrollo
+        if (this.arrollo && danio > 0) {
+            danio += 10; //daño aumentado
+            this.arrollo = false;
         }
 
         //gestion de daños
@@ -374,7 +381,7 @@ console.log('Favor del público:', this.favorPublico);
          //comprobacion de si han pasado dos acciones
         if (this.contadorEnemigo === 2) {
             this.intencionEnemigo = {
-                tipo: 'sobrepensar',
+                tipo: this.tipoEspecial(),
                 danioMaximo: 0
             };
             return;
@@ -437,6 +444,12 @@ console.log('Favor del público:', this.favorPublico);
                 danioAplicado: 0,
                 objetivo: null
             };
+            
+            this.iniciarTurnoJugador();
+
+            this.arrollo = true;
+
+            return true;
         }
 
         let ataque = this.intencionEnemigo.ataque;

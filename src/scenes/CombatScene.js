@@ -279,7 +279,12 @@ accionEnemigo() {
                 objetivo.dificultadNueva
             );
         }
-}
+    }
+    else if (accion.tipo === 'arrollo') {
+        this.textoAccionEnemigo.setText(
+            'Arrollo: Daño del próximo ataque aumentado (+10 de daño)'
+        );
+    }
     else {
         let textoBloqueo = '';
 
@@ -356,6 +361,11 @@ actualizarPantalla() {
             'Intención: Sobrepensar (subirá una dificultad; sin daño)'
         );
     }
+    else if (this.combate.intencionEnemigo.tipo === 'arrollo') {
+        this.textoIntencion.setText(
+            'Intención: Arrollo (subirá el daño base del siguiente Ataque; sin daño)'
+        );
+    }
     else {
         let intencion = this.combate.intencionEnemigo;
 
@@ -366,11 +376,20 @@ actualizarPantalla() {
             danioMaximo++;
         }
 
-        this.textoIntencion.setText(
-            'Intención: ' + intencion.ataque.familia + ' / ' +
-            intencion.ataque.dificultad + ' / hasta ' +
-            danioMaximo + ' de daño'
-        );
+        if(this.combate.arrollo) {
+            this.textoIntencion.setText(
+                'Intención: ' + intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + ' / hasta ' +
+                danioMaximo + ' de daño (+10 de daño)'
+            );
+        }
+        else {
+            this.textoIntencion.setText(
+                'Intención: ' + intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + ' / hasta ' +
+                danioMaximo + ' de daño'
+            );
+        }
     }
 
     // colores para los estados
@@ -495,7 +514,9 @@ actualizarPantalla() {
 
 reiniciarCombate(){
     this.scene.restart({auraMaximaJugador:125,
-        auraMaximaEnemigo:125
+        auraMaximaEnemigo:125,
+        progress: this.progress,
+        nivel: this.nivel
     });
 }
 
