@@ -268,6 +268,293 @@ export default class CombatScene extends Phaser.Scene {
             if (accion.objetivo === null) {
                 this.textoAccionEnemigo.setText(
                     'Enemigo: Sobrepensar sin efecto'
+    }
+    else if (accion.tipo === 'arrollo') {
+        this.textoAccionEnemigo.setText(
+            'Arrollo: Daño del próximo ataque aumentado (+10 de daño)'
+        );
+    }
+    else {
+        let textoBloqueo = '';
+
+        if (accion.danioBloqueado > 0) {
+            textoBloqueo = ' | Bloqueado: ' + accion.danioBloqueado;
+        }
+
+        this.textoAccionEnemigo.setText(
+            'Enemigo: ' + accion.familia + ' / ' +
+            accion.dificultad + ' / ' + accion.calidad +
+            ' (daño: ' + accion.danioFinal + '/' + accion.danioMaximo + ')' +
+            textoBloqueo
+        );
+    }
+
+    this.actualizarPantalla();
+}
+
+//refleja toda la información del combate en pantalla, es el feedback visual de momento
+//de info de combate y de botones
+actualizarPantalla() {
+
+    /**Favor del publico */
+    // destacamos la posición actual del favor
+    for (let marca of this.marcasFavor) {
+
+        if (marca.valor === this.combate.favorPublico) {
+
+            let color = 0xffd166;
+
+            if (marca.valor > 0) {
+                color = 0x80ed99;
+            }
+            else if (marca.valor < 0) {
+                color = 0xff7777;
+            }
+
+            marca.fondo.setFillStyle(color);
+            marca.texto.setColor('#182033');
+        }
+        else {
+            marca.fondo.setFillStyle(0x26374e);
+            marca.texto.setColor('#b6c2d4');
+        }
+    }
+
+    //proteccion
+    if (this.combate.proteccionActiva) {
+    this.textoProteccion.setText('Protección: bloqueo activo');
+    this.textoProteccion.setColor('#75d5ff');
+    }
+    else if (this.combate.puedeUsarProteccion()) {
+        this.textoProteccion.setText('Usar protección');
+        this.textoProteccion.setColor('#80ed99');
+    }
+    else if (this.combate.proteccionCargada) {
+        this.textoProteccion.setText('Protección cargada (no disponible)');
+        this.textoProteccion.setColor('#aaaaaa');
+    }
+    else {
+        this.textoProteccion.setText(
+            'Protección: ' + this.combate.rachaPerfectos + '/2 Perfectos'
+        );
+
+        this.textoProteccion.setColor('#aaaaaa');
+    }
+
+    //intencion enemiga
+    if (this.combate.resultado !== null) {
+    this.textoIntencion.setText('Intención: combate terminado');
+    }
+    else if (this.combate.intencionEnemigo.tipo === 'sobrepensar') {
+        this.textoIntencion.setText(
+            'Intención: Sobrepensar (subirá una dificultad; sin daño)'
+        );
+    }
+    else if (this.combate.intencionEnemigo.tipo === 'arrollo') {
+        this.textoIntencion.setText(
+            'Intención: Arrollo (subirá el daño base del siguiente Ataque; sin daño)'
+        );
+    }
+    else {
+        let intencion = this.combate.intencionEnemigo;
+
+        let danioMaximo = intencion.danioMaximo;
+
+        // añadimos el bonus si el público favorece al enemigo
+        if (this.combate.favorPublico === -2) {
+            danioMaximo++;
+        }
+
+        if(this.combate.arrollo) {
+            this.textoIntencion.setText(
+                'Intención: ' + intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + ' / hasta ' +
+                danioMaximo + ' de daño (+10 de daño)'
+            );
+        }
+        else {
+            this.textoIntencion.setText(
+                'Intención: ' + intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + ' / hasta ' +
+                danioMaximo + ' de daño'
+            );
+        }
+    }
+
+    // colores para los estados
+    let coloresEstado = {
+        fuego: '#ffad60',
+        hielo: '#b3e5fc',
+        veneno: '#c29afa'
+    };
+
+    this.textoMarca.setColor(
+        coloresEstado[this.combate.marcaEnemigo] || '#aaaaaa'
+    );
+
+    this.textoVeneno.setColor(coloresEstado.veneno);
+
+    //marca de estado
+    if (this.combate.marcaEnemigo === null) {
+    this.textoMarca.setText('Marca enemiga: ninguna');
+    }
+    else {
+        this.textoMarca.setText(
+            'Marca enemiga: ' + this.combate.marcaEnemigo +
+            ' (hasta tu siguiente acción)'
+        );
+    }
+
+    //gestion del veneno
+    if (this.combate.venenoPendiente && this.combate.resultado === null) {
+    this.textoVeneno.setText(
+        'Veneno: 4 Aura al próximo turno'
+    );
+    }
+    else if (this.combate.danioVenenoTurno > 0) {
+        this.textoVeneno.setText(
+            'Veneno: -' + this.combate.danioVenenoTurno +
+            ' Aura al comenzar este turno'
+        );
+    }
+    else {
+        this.textoVeneno.setText('Veneno: inactivo');
+    }
+
+
+    
+    // Colores para reconocer la dificultad y el elemento de cada carta.
+    let coloresDificultad = {
+        facil: '#80ed99',
+        media: '#ffd166',
+        dificil: '#ff7777'
+    };
+
+    let coloresElemento = {
+        fuego: '#ffad60',
+        hielo: '#b3e5fc',
+        veneno: '#c29afa'
+    };
+
+    //bucle generador de cartas
+    for (let i = 0; i < this.botonesAtaque.length; i++) {
+        let ataque = this.combate.ataquesJugador[i];
+
+        this.botonesAtaque[i].setText(
+            ataque.familia + '\n\n' +
+            'Daño base: ' + ataque.danioBase
+        );
+        this.botonesAtaque[i].setColor('#ffffff');
+
+        let dificultad = ataque.dificultad;
+        let color = coloresDificultad[ataque.dificultad];
+
+        // El rosa distingue la dificultad aumentada por Sobrepensar.
+        if (ataque.sobrepensado) {
+            dificultad = ataque.dificultadBase + ' -> ' + ataque.dificultad;
+            color = '#ff8fbc';
+        }
+
+        this.textosDificultad[i].setText(dificultad);
+        this.textosDificultad[i].setColor(color);
+
+        this.textosElemento[i].setText('Elemento: ' + ataque.elemento);
+        this.textosElemento[i].setColor(coloresElemento[ataque.elemento]);
+    }
+
+    this.barraJugador.scaleX = this.combate.auraJugador/this.combate.auraMaximaJugador;
+    this.barraEnemigo.scaleX = this.combate.auraEnemigo/this.combate.auraMaximaEnemigo;
+    this.textoJugador.setText(
+        'Aura del jugador: ' + this.combate.auraJugador+'/'+this.combate.auraMaximaJugador
+    );
+
+    this.textoEnemigo.setText(
+        'Aura de '+this.nombreEnemigo()+': '+ this.combate.auraEnemigo+'/'+this.combate.auraMaximaEnemigo
+    );
+
+    
+    if(this.combate.resultado==='victoria'){
+        this.textoTurno.setText('VICTORIA');
+        this.calcularProgreso();
+        this.finEscena();
+    }
+    else if (this.combate.resultado ==='derrota'){
+        this.textoTurno.setText('DERROTA');
+        this.finEscena();
+    }
+    else{
+        this.textoTurno.setText('Turno: ' + this.combate.turno);
+
+    }
+
+    //<- Menu ppal
+    this.botonMenu.setVisible(
+        this.combate.resultado!==null
+    )
+
+    this.textoCalidadPrueba.setVisible(
+    this.combate.resultado === null
+    );
+
+    this.textoDefensaPrueba.setVisible(
+        this.combate.resultado === null
+    );
+}
+
+reiniciarCombate(){
+    this.scene.restart({auraMaximaJugador:125,
+        auraMaximaEnemigo:125,
+        progress: this.progress,
+        nivel: this.nivel
+    });
+}
+
+volverAlMenu(){
+    if(this.combate.resultado===null){
+        return;
+    }
+
+    this.scene.start('mainMenu')
+}
+
+// Cambia el resultado de prueba sin consumir el turno.
+cambiarCalidadPrueba() {
+    if (this.calidadPrueba === 'aleatorio') {
+        this.calidadPrueba = 'perfecto';
+    }
+    else if (this.calidadPrueba === 'perfecto') {
+        this.calidadPrueba = 'bien';
+    }
+    else if (this.calidadPrueba === 'bien') {
+        this.calidadPrueba = 'fallo';
+    }
+    else {
+        this.calidadPrueba = 'aleatorio';
+    }
+
+    this.textoCalidadPrueba.setText(
+        'QTE simulado: ' + this.calidadPrueba + ' (clic)'
+    );
+}
+
+accionProteccion() {
+    if (this.combate.puedeUsarProteccion() === false) {
+        return;
+    }
+
+    this.scene.launch('discord')
+        { 
+            finalizar: (acierto) => {
+            this.scene.resume();
+            let aceptado = this.combate.usarProteccion(acierto);
+
+            if (!aceptado) {
+                return;
+            }
+
+            if (acierto) {
+                this.textoAccionJugador.setText(
+                    'Defensa: acierto. Bloqueo preparado.'
                 );
             }
             else {

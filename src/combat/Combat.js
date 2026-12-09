@@ -18,9 +18,10 @@ export default class Combat {
         this.venenoPendiente = false;
         this.danioVenenoTurno = 0;
         this.contadorEnemigo = 0;
-        this.rachaPerfectos = 0;
-        this.proteccionCargada = false;
-        this.proteccionActiva = false;
+        this.rachaPerfectos=0;
+        this.proteccionCargada=false;
+        this.proteccionActiva=false;
+        this.arrollo = false;
         this.favorPublico = 0; //favor empieza neutral
 
         //variantes por familia, con la dificultad y el daño base
@@ -159,6 +160,12 @@ export default class Combat {
             danioBloqueado = danio;
             danio = 0;
             this.proteccionActiva = false;
+        }
+
+        //aumento de daño por Arrollo
+        if (this.arrollo && danio > 0) {
+            danio += 10; //daño aumentado
+            this.arrollo = false;
         }
 
         //gestion de daños
@@ -373,6 +380,7 @@ export default class Combat {
         }
         //comprobacion de si han pasado dos acciones
         if (this.contadorEnemigo === 2) {
+
             if(this.nivelActual === 1 && this.marcaEnemigo !== null)
             {
                 let probabilidadQuitarseEstado = Phaser.Math.Between(1, 2);
@@ -472,6 +480,12 @@ export default class Combat {
                 danioAplicado: 0,
                 objetivo: null
             };
+            
+            this.iniciarTurnoJugador();
+
+            this.arrollo = true;
+
+            return true;
         }
 
         let ataque = this.intencionEnemigo.ataque;
