@@ -428,6 +428,8 @@ export default class CombatScene extends Phaser.Scene {
 
         let accion = this.combate.ultimaAccion;
 
+        this.visual.animarAccion(accion);
+
         this.limpiarDesgloseDanio('enemigo');
 
         if (accion.tipo === 'congelado') {
@@ -592,6 +594,8 @@ export default class CombatScene extends Phaser.Scene {
 
         if (acierto) {
 
+            this.visual.animarPulso(this.visual.spriteJugador);
+
             this.textoAccionJugador.setText(
                 'Defensa: acierto. Bloqueo preparado.'
             );
@@ -624,6 +628,8 @@ export default class CombatScene extends Phaser.Scene {
 
         let accion = this.combate.ultimaAccion;
 
+        this.visual.animarAccion(accion);
+
         this.mostrarDesgloseDanio(accion);
 
         // limpiamos el resultado anterior del enemigo
@@ -653,16 +659,24 @@ export default class CombatScene extends Phaser.Scene {
 
     finEscena() {
 
-        // evitamos programar varias transiciones
-        if (this.finProgramado) {
-            return;
-        }
-
-        this.finProgramado = true;
-
-        this.time.delayedCall(1000, () => {
-            this.volverAlMenu();
-        });
+    // evitamos programar varias transiciones
+    if (this.finProgramado) {
+        return;
     }
+
+    this.finProgramado = true;
+
+    // animamos al personaje derrotado
+    if (this.combate.resultado === 'victoria') {
+        this.visual.animarDerrota('enemigo');
+    }
+    else {
+        this.visual.animarDerrota('jugador');
+    }
+
+    this.time.delayedCall(1000, () => {
+        this.volverAlMenu();
+    });
+}
 
 }

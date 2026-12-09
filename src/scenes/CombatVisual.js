@@ -53,6 +53,143 @@ export default class CombatVisual {
             .setOrigin(0).setDisplaySize(ancho, alto);
     }
 
+    /**animaciones tweens */
+
+    // pequeño movimiento de respiracion
+    animarIdle(personaje, duracion) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            scaleY: personaje.scaleY * 1.025,
+            duration: duracion,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // desplazamos al personaje y su sombra al atacar
+    animarAtaque(actor, acierto) {
+
+        let personaje;
+        let sombra;
+        let desplazamiento = acierto ? 32 : 12;
+
+        if (actor === 'jugador') {
+
+            personaje = this.spriteJugador;
+            sombra = this.sombraJugador;
+        }
+        else {
+
+            personaje = this.spriteEnemigo;
+            sombra = this.sombraEnemigo;
+            desplazamiento = -desplazamiento;
+        }
+
+        this.escena.tweens.add({
+            targets: [personaje, sombra],
+            x: personaje.x + desplazamiento,
+            duration: 130,
+            yoyo: true,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // pequeño pulso al activar una habilidad
+    animarPulso(personaje) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            scaleX: personaje.scaleX * 1.08,
+            duration: 160,
+            yoyo: true,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // parpadeo breve al recibir daño
+    animarImpacto(personaje) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            alpha: 0.35,
+            duration: 65,
+            delay: 100,
+            yoyo: true,
+            repeat: 1,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // desvanecemos al personaje derrotado
+    animarDerrota(actor) {
+
+        let personaje;
+        let sombra;
+
+        if (actor === 'jugador') {
+
+            personaje = this.spriteJugador;
+            sombra = this.sombraJugador;
+        }
+        else {
+
+            personaje = this.spriteEnemigo;
+            sombra = this.sombraEnemigo;
+        }
+
+        this.escena.tweens.add({
+            targets: [personaje, sombra],
+            alpha: 0,
+            duration: 500,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // seleccionamos la animacion segun el resultado de la accion
+    animarAccion(accion) {
+
+        let c = this.escena.combate;
+
+        // el enemigo pierde su turno por hielo
+        if (accion.tipo === 'congelado') {
+            return;
+        }
+
+        // habilidades especiales enemigas
+        if (
+            accion.tipo === 'sobrepensar' ||
+            accion.tipo === 'romperitmo' ||
+            accion.tipo === 'arrollo'
+        ) {
+            this.animarPulso(this.spriteEnemigo);
+            return;
+        }
+
+        // ataques normales
+        let acierto = accion.danioAplicado > 0 ||
+            accion.danioBloqueado > 0;
+
+        this.animarAtaque(accion.actor, acierto);
+
+        if (accion.actor === 'jugador') {
+
+            if (accion.danioAplicado > 0 && c.auraEnemigo > 0) {
+                this.animarImpacto(this.spriteEnemigo);
+            }
+        }
+        else {
+
+            if (accion.danioBloqueado > 0) {
+                this.animarPulso(this.spriteJugador);
+            }
+            else if (accion.danioAplicado > 0 && c.auraJugador > 0) {
+                this.animarImpacto(this.spriteJugador);
+            }
+        }
+    }
+
     crearPaneles() {
 
         let e = this.escena;
@@ -81,22 +218,26 @@ export default class CombatVisual {
         this.imagen('plaza_mewing', 16, 82, 788, 214)
             .setDepth(-20);
 
-        // sombras de los personajes
-        e.add.ellipse(xJugador, 287, 115, 13, 0x241d30, 0.35)
+       // sombras de los personajes
+        this.sombraJugador = e.add.ellipse(xJugador, 287, 115, 13, 0x241d30, 0.35)
             .setDepth(-19);
 
-        e.add.ellipse(xEnemigo, 287, 108, 13, 0x241d30, 0.35)
+        this.sombraEnemigo = e.add.ellipse(xEnemigo, 287, 108, 13, 0x241d30, 0.35)
             .setDepth(-19);
 
         // personaje del jugador
-        this.imagen('paquito_idle', xJugador, 289, 166, 166)
+        this.spriteJugador = this.imagen('paquito_idle', xJugador, 289, 166, 166)
             .setOrigin(0.5, 1)
             .setDepth(-19);
 
         // personaje del enemigo
-        this.imagen(enemigo + '_idle', xEnemigo, 289, tamEnemigo, tamEnemigo)
+        this.spriteEnemigo = this.imagen(enemigo + '_idle', xEnemigo, 289, tamEnemigo, tamEnemigo)
             .setOrigin(0.5, 1)
             .setDepth(-19);
+
+        // animaciones de reposo
+        this.animarIdle(this.spriteJugador, 900);
+        this.animarIdle(this.spriteEnemigo, 1100);
 
 
         // hud del jugador
