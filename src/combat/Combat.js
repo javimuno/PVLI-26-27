@@ -373,11 +373,26 @@ export default class Combat {
         }
         //comprobacion de si han pasado dos acciones
         if (this.contadorEnemigo === 2) {
-            this.intencionEnemigo = {
+            if(this.nivelActual === 1 && this.marcaEnemigo !== null)
+            {
+                let probabilidadQuitarseEstado = Phaser.Math.Between(1, 2);
+                if(probabilidadQuitarseEstado === 2)
+                {
+                    this.intencionEnemigo = {
+                    tipo: this.tipoEspecial(),
+                    danioMaximo: 0
+                    };
+                    return;
+                }
+            }
+            if(this.nivelActual !== 1)
+            {
+                this.intencionEnemigo = {
                 tipo: this.tipoEspecial(),
                 danioMaximo: 0
-            };
-            return;
+                };
+                return;
+            }
         }
 
         let indice = Math.floor(Math.random() * this.ataquesEnemigo.length);
@@ -596,15 +611,6 @@ export default class Combat {
         else return 'arrollo';
     }
 
-    detectarEstado() {
-        if (this.marcaEnemigo === 'fuego' || combo === 'veneno' || this.marcaEnemigo === 'hielo') {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-
     aplicarRomperitmo() {
         if (this.resultado !== null) {
             return null;
@@ -614,10 +620,6 @@ export default class Combat {
             this.marcaEnemigo = null;
             console.log("Quita efecto");
         }
-
-        /*if (this.venenoPendiente !== null) {
-            combo = null;
-        }*/
     }
 
 }
