@@ -23,7 +23,7 @@ export default class Combat {
         this.rachaPerfectos=0;
         this.proteccionCargada=false;
         this.proteccionActiva=false;
-        // bonificacion de daño del jefe final
+        // bonificacion de daño de Adri Nalina
         this.arrollo = false;
         this.favorPublico = 0; //favor empieza neutral
         // turnos restantes hasta que aparezca el gashapon
@@ -516,7 +516,7 @@ export default class Combat {
 
             let usarEspecial = true;
 
-            // tristeza solo puede usar romperritmo si tiene una marca
+            // Triss Teza solo puede usar romperritmo si tiene una marca
             if (this.nivelActual === 1) {
 
                 usarEspecial = this.marcaEnemigo !== null &&

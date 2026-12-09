@@ -18,11 +18,20 @@ export default class CombatVisual {
     cargarRecursos() {
         let e = this.escena;
         let recursos = {
+
             backgrounds: ['plaza_mewing'],
-            characters: ['paquito_idle', 'anne_idle', 'paquito_portrait', 'anne_portrait'],
+
+            characters: [
+                'paquito_idle', 'paquito_portrait',
+                'anne_idle', 'anne_portrait',
+                'tristeza_idle', 'tristeza_portrait',
+                'boss_idle', 'boss_portrait'
+            ],            
+            
             ui: ['hud_gold', 'favor_panel', 'turn_panel',
                 'intention_panel', 'log_panel', 'card_frame_fire', 'card_frame_ice',
                 'card_frame_poison', 'card_frame_defense', 'button_panel', 'gashapon_panel', 'portrait_frame'],
+           
             icons: ['icon_mirada', 'icon_pose', 'icon_aura', 'icon_defensa',
                 'icon_fire', 'icon_ice', 'icon_venom', 'icon_gashapon',
                 'icon_impulse', 'icon_protection']
@@ -45,16 +54,50 @@ export default class CombatVisual {
     }
 
     crearPaneles() {
+
         let e = this.escena;
 
-        // escenario y personajes, separados para poder animarlos mas adelante
-        this.imagen('plaza_mewing', 16, 82, 788, 214).setDepth(-20);
-        e.add.ellipse(247, 287, 115, 13, 0x241d30, 0.35).setDepth(-19);
-        e.add.ellipse(570, 287, 108, 13, 0x241d30, 0.35).setDepth(-19);
-        this.imagen('paquito_idle', 247, 289, 166, 166)
-            .setOrigin(0.5, 1).setDepth(-19);
-        this.imagen('anne_idle', 570, 289, 158, 158)
-            .setOrigin(0.5, 1).setDepth(-19);
+        // seleccionamos los recursos del enemigo segun el nivel
+        let enemigo = 'anne';
+
+        if (e.nivel === 1) {
+            enemigo = 'tristeza';
+        }
+        else if (e.nivel === 2) {
+            enemigo = 'boss';
+        }
+
+        // tamaño y posicion de los personajes
+        let xJugador = 300;
+        let xEnemigo = 520;
+        let tamEnemigo = 166;
+
+        // damos algo mas de presencia al jefe final
+        if (e.nivel === 2) {
+            tamEnemigo = 174;
+        }
+
+        // escenario
+        this.imagen('plaza_mewing', 16, 82, 788, 214)
+            .setDepth(-20);
+
+        // sombras de los personajes
+        e.add.ellipse(xJugador, 287, 115, 13, 0x241d30, 0.35)
+            .setDepth(-19);
+
+        e.add.ellipse(xEnemigo, 287, 108, 13, 0x241d30, 0.35)
+            .setDepth(-19);
+
+        // personaje del jugador
+        this.imagen('paquito_idle', xJugador, 289, 166, 166)
+            .setOrigin(0.5, 1)
+            .setDepth(-19);
+
+        // personaje del enemigo
+        this.imagen(enemigo + '_idle', xEnemigo, 289, tamEnemigo, tamEnemigo)
+            .setOrigin(0.5, 1)
+            .setDepth(-19);
+
 
         // hud del jugador
         this.imagen('hud_gold', 16, 10, 264, 64);
@@ -71,9 +114,9 @@ export default class CombatVisual {
         this.proteccionHUD = this.imagen('icon_protection', 222, 50, 15, 15).setVisible(false);
         this.textoProteccionHUD = e.crearTexto(239, 51, '-2', 11, '#75d5ff').setVisible(false);
 
-        // hud del primer enemigo
+        // hud del enemigo
         this.imagen('hud_gold', 540, 10, 264, 64);
-        this.imagen('anne_portrait', 548, 17, 50, 50);
+        this.imagen(enemigo + '_portrait', 548, 17, 50, 50);
         this.imagen('portrait_frame', 546, 15, 54, 54);
         e.crearTexto(608, 17, e.nombreEnemigo().toUpperCase(), 13, '#30231d', true);
         e.textoEnemigo = e.crearTexto(792, 18, '', 13, '#30231d', true).setOrigin(1, 0);
@@ -95,7 +138,7 @@ export default class CombatVisual {
         this.imagen('log_panel', 16, 304, 788, 62);
         e.add.rectangle(28, 335, 764, 1, 0x526078).setOrigin(0);
         this.imagen('paquito_portrait', 29, 307, 26, 26);
-        this.imagen('anne_portrait', 29, 338, 26, 26);
+        this.imagen(enemigo + '_portrait', 29, 338, 26, 26);
         e.textoAccionJugador = e.crearTexto(62, 320, '', 13, '#a5c9d7').setOrigin(0,0.5);
         e.textoAccionEnemigo = e.crearTexto(62, 350, '', 13, '#cba2b0').setOrigin(0,0.5);
         e.desgloseJugador = [];
@@ -172,7 +215,7 @@ export default class CombatVisual {
         this.imagen('icon_gashapon', 36, 102, 43, 43);
         e.crearTexto(83, 102, 'GASHAPON', 14, '#38291f', true);
         e.estadoHudGashapon = e.crearTexto(83, 123, '', 11, '#38291f');
-        e.iconoRuletaGashapon = e.add.image(207, 127, 'gash_icon_recuperacion').setDisplaySize(28, 28);
+        e.iconoRuletaGashapon = e.add.image(207, 127, 'gash_icon_recuperacion').setDisplaySize(50, 50);
         e.iconoImpulsoGashapon = e.add.image(207, 127, 'gash_icon_impulso').setDisplaySize(28, 28).setVisible(false);
         e.iconoProteccionGashapon = e.add.image(207, 127, 'gash_icon_proteccion').setDisplaySize(28, 28).setVisible(false);
     }

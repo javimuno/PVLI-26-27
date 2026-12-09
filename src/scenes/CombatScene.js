@@ -32,10 +32,10 @@ export default class CombatScene extends Phaser.Scene {
             return 'Anne Siedad';
         }
         else if (this.nivel === 1) {
-            return 'Tristeza';
+            return 'Triss Teza';
         }
         else {
-            return 'Jefe Final';
+            return 'Adri Nalina';
         }
     }
 
@@ -110,7 +110,7 @@ export default class CombatScene extends Phaser.Scene {
                 this.tiempoRuletaGashapon = 0;
                 this.indiceRuletaGashapon = (this.indiceRuletaGashapon + 1) % this.premiosGashapon.length;
                 this.iconoRuletaGashapon.setTexture('gash_icon_' + this.premiosGashapon[this.indiceRuletaGashapon]);
-                this.iconoRuletaGashapon.setDisplaySize(28, 28);
+                this.iconoRuletaGashapon.setDisplaySize(50, 50);
             }
         }
     }
