@@ -13,10 +13,11 @@ import AuraCarcassonealQTE from './scenes/AuraCarcassonealQTE.js';
 let config = {
     type: Phaser.AUTO,
     parent: 'juego-phaser',
-    width: 656,
-    height: 376,
-    pixelArt: true,
-    antialias:true,
+    width: 1312,
+    height: 752,
+    pixelArt: false,
+    antialias: true,
+    roundPixels: false,
     scale: {
         autoCenter: Phaser.Scale.CENTER_HORIZONTALLY,
         mode: Phaser.Scale.FIT,

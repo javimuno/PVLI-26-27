@@ -14,17 +14,20 @@ export default class CopyQTE extends Phaser.Scene{
 
     //creacion de objetos en la escena    
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
         this.cursor = this.input.keyboard.createCursorKeys();
         this.terminado = false;
         this.calidad = 'fallo';
+        this.tiempo = 5000;
 
         this.fondo2 = this.add.image(328, 188, 'playerCube');
         this.fondo2.setDisplaySize(656, 376);
 
-        this.timeleft = this.time.delayedCall(5000, () => {
+        this.timeleft = this.time.delayedCall(this.tiempo, () => {
             console.log("fallo");
-            this.scene.stop();
-            this.finalizar(this.calidad);
+            this.finEvento();
         })
         
         this.direccion = [];
@@ -46,7 +49,7 @@ export default class CopyQTE extends Phaser.Scene{
         }
 
         //Barra tiempo
-        this.insideBar.width -= delta / 10;
+        this.insideBar.width -= (600 / this.tiempo) * delta;
         this.color = Phaser.Display.Color.Interpolate.ColorWithColor(this.red, this.green, 1, this.insideBar.width / 600);
         this.insideBar.setFillStyle(Phaser.Display.Color.GetColor(this.color.r, this.color.g, this.color.b));
 
@@ -98,16 +101,9 @@ export default class CopyQTE extends Phaser.Scene{
 
         }
         if (this.step === this.nFlechas && !this.terminado) {
-            this.terminado = true;
             this.calidad = 'perfecto';
-            this.timeleft.remove();
-            this.time.delayedCall(1500, () => {
-            this.scene.stop();
-            this.finalizar(this.calidad);
-        });
-    }
-
-
+            this.finEvento();
+        }
     }
 
     reiniciar() 
@@ -193,13 +189,20 @@ export default class CopyQTE extends Phaser.Scene{
 
     finEvento()
     {
+        if (this.terminado) {
+            return;
+        }
+        
         this.terminado = true;
-        this.time.delayedCall(1500, () => {
-                console.log("1,5 segundos despues del ataque");
+        this.timeleft.remove();
 
-                this.scene.start('mainMenu' /*,{calidad: this.calidad}*/);
-            });
+        this.time.delayedCall(1500, () => 
+        {
+            console.log("1,5 segundos despues del ataque");
+            this.scene.stop();
+            this.finalizar(this.calidad);
+        });
 
-            this.timeleft.remove();
+            
     }
 }

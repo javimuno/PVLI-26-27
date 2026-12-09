@@ -1,3 +1,4 @@
+
 export default class AuraCarcassonealQTE extends Phaser.Scene {
 
     constructor() {
@@ -9,49 +10,40 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         this.finalizar = datos.finalizar;
         this.terminado = false;
 
-        //Respuestas introducidas por el jugador
+        // respuestas introducidas por el jugador
         this.respuestas = {};
-        //Hueco seleccionado actualmente
+
+        // hueco seleccionado actualmente
         this.huecoSeleccionado = null;
+        this.temporizador = null;
     }
 
     create() {
+
+        // mantenemos el espacio de diseño original
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
         this.cameras.main.setBackgroundColor('#182033');
 
-        this.add.text(328, 22, 'AURA CARCASSONEAL', {
-            fontSize: '24px',
-            color: '#ffffff'
-        }).setOrigin(0.5);
+        this.crearTexto(
+            328, 89, 'AURA CARCASSONEAL', 18
+        );
 
-        this.add.text(328, 55, 'Dificultad: ' + this.dificultad, {
-            fontSize: '20px',
-            color: '#ffd166'
-        }).setOrigin(0.5);
+        this.crearTexto(
+            328, 108,
+            'Dificultad: ' + this.dificultad,
+            12, '#ffd166'
+        );
 
-        let calidades = ['perfecto', 'bien', 'fallo'];
+        this.crearTexto(
+            328, 360,
+            'Selecciona número + letra | ENTER para confirmar',
+            13, '#b6c2d4'
+        );
 
-        calidades.forEach((calidad, indice) => {
-
-            let boton = this.add.text(
-                120 + indice * 200,
-                346,
-                calidad.toUpperCase(),
-                {
-                    fontSize: '18px',
-                    color: '#80ed99'
-                }
-            ).setOrigin(0.5);
-
-            boton.setInteractive({ useHandCursor: true });
-
-            boton.on('pointerdown', () => {
-                this.terminarQTE(calidad);
-            });
-        });
-
-        // Vértices de los hexágonos paraambos paneles
+        // vertices de los hexagonos
         this.puntosHexagono = [
-            33,  0,
+            33, 0,
             66, 19,
             66, 57,
             33, 76,
@@ -59,42 +51,138 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             0, 19
         ];
 
-        //Preparacion del puzzle
+        // preparamos los elementos del qte
         this.prepararPuzzle();
         this.crearTablero();
         this.crearPiezasOfrecidas();
+        this.crearTemporizador();
 
-        console.log('Dificultad:', this.dificultad);
-        console.log('Piezas retiradas:', this.huecos);
+        // escuchamos el teclado mientras dure el qte
+        this.input.keyboard.on(
+            'keydown', this.procesarTecla, this
+        );
 
-        //Checker del mezclado de piezas
-        console.log('Huecos:', this.huecos);
-        console.table(this.piezasOfrecidas);
-        console.log('Soluciones:', this.soluciones);
-
-        // Detectamos las pulsaciones del teclado durante el QTE
-        this.input.keyboard.on('keydown', this.procesarTecla, this);
-
-        // Eliminamos el evento cuando se cierra la escena
+        // eliminamos el evento al cerrar la escena
         this.events.once('shutdown', () => {
-            this.input.keyboard.off('keydown', this.procesarTecla, this);
-});
+            this.input.keyboard.off(
+                'keydown', this.procesarTecla, this
+            );
+        });
     }
 
-    
+    // creamos todos los textos con mayor nitidez
+    crearTexto(x, y, contenido, tam, color = '#ffffff') {
+
+        return this.add.text(x, y, contenido, {
+            fontFamily: 'Arial',
+            fontSize: tam + 'px',
+            color: color,
+            align: 'center'
+        }).setOrigin(0.5).setResolution(2);
+    }
+
+
+    crearTemporizador() {
+
+        // tiempo disponible segun la dificultad
+        let tiempos = {
+            facil: 15,
+            media: 15,
+            dificil: 15
+        };
+
+        this.tiempoLimite = tiempos[this.dificultad];
+
+        // reutilizamos los colores de los otros qte
+        this.green = Phaser.Display.Color.ValueToColor(0x95ff00);
+        this.red = Phaser.Display.Color.ValueToColor(0xff0000);
+
+        // mantenemos el origen centrado para reducir ambos extremos
+        this.insideBar = this.add.rectangle(
+            25, 38, 600, 32, 0x95ff00
+        ).setOrigin(0,0.5);
+
+        // mismo marco que utilizan los otros qte
+        this.add.image(328, 37, 'barTime');
+
+        // mostramos los segundos restantes
+        this.textoTiempo = this.crearTexto(
+            328, 38,
+            this.tiempoLimite.toFixed(1) + ' s',
+            18
+        );
+
+        this.textoTiempo.setStroke('#182033', 3);
+
+        // comprobamos las respuestas cuando se acaba el tiempo
+        this.temporizador = this.time.delayedCall(
+            this.tiempoLimite * 1000,
+            this.comprobarResultado,
+            [],
+            this
+        );
+    }
+
+
+    update() {
+
+        if (this.terminado || this.temporizador === null) {
+            return;
+        }
+
+        // consultamos el tiempo restante real
+        let tiempo = Math.max(
+            0, this.temporizador.getRemainingSeconds()
+        );
+
+        let proporcion = Math.min(
+            1, tiempo / this.tiempoLimite
+        );
+
+        // actualizamos el contador en decimas
+        this.textoTiempo.setText(
+            (Math.ceil(tiempo * 10) / 10).toFixed(1) + ' s'
+        );
+
+        // reducimos la barra hacia el centro
+        this.insideBar.scaleX = proporcion;
+
+        // cambiamos progresivamente de verde a rojo
+        let color = Phaser.Display.Color.Interpolate.ColorWithColor(
+            this.red,
+            this.green,
+            100,
+            proporcion * 100
+        );
+
+        this.insideBar.setFillStyle(
+            Phaser.Display.Color.GetColor(
+                color.r, color.g, color.b
+            )
+        );
+    }
+
+
     terminarQTE(calidad) {
 
         if (this.terminado) {
             return;
         }
-        //evita resultado duplicado
+
+        // evitamos devolver el resultado dos veces
         this.terminado = true;
+
+        // detenemos el temporizador si terminamos antes
+        if (this.temporizador !== null) {
+            this.temporizador.remove(false);
+            this.temporizador = null;
+        }
 
         this.scene.stop();
         this.finalizar(calidad);
     }
 
-    
+
     prepararPuzzle() {
 
         let cantidades = {
@@ -105,24 +193,27 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
         let cantidad = cantidades[this.dificultad];
 
-        // Las 12 piezas del mosaico original
-        let disponibles = [1, 2, 3, 4, 5, 6,
-                        7, 8, 9, 10, 11, 12];
+        // las doce piezas del mosaico original
+        let disponibles = [
+            1, 2, 3, 4, 5, 6,
+            7, 8, 9, 10, 11, 12
+        ];
 
         this.huecos = [];
 
         for (let i = 0; i < cantidad; i++) {
 
-            let indice = Phaser.Math.Between(0, disponibles.length - 1);
+            let indice = Phaser.Math.Between(
+                0, disponibles.length - 1
+            );
 
             let pieza = disponibles[indice];
 
             disponibles.splice(indice, 1);
-
             this.huecos.push(pieza);
         }
 
-        // Copiamos las piezas retiradas para mezclarlas sin alterar los huecos
+        // mezclamos las piezas retiradas sin alterar los huecos
         let pendientes = this.huecos.slice();
 
         let letras = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -132,13 +223,14 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
         for (let i = 0; i < this.huecos.length; i++) {
 
-            // Elegimos una pieza al azar entre las que quedan
-            let indice = Phaser.Math.Between(0, pendientes.length - 1);
+            let indice = Phaser.Math.Between(
+                0, pendientes.length - 1
+            );
+
             let pieza = pendientes[indice];
 
             pendientes.splice(indice, 1);
 
-            // Le asignamos una letra según su posición entre las ofrecidas
             let letra = letras[i];
 
             this.piezasOfrecidas.push({
@@ -146,51 +238,53 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
                 letra: letra
             });
 
-            // El número del hueco depende de su posición en this.huecos
+            // asociamos cada hueco con su letra correcta
             let numero = this.huecos.indexOf(pieza) + 1;
 
             this.soluciones[numero] = letra;
         }
     }
 
+
     crearTablero() {
 
-        // Guardamos los objetos gráficos de los huecos para modificarlos después
+        // guardamos los objetos que representan los huecos
         this.fichasHuecos = {};
         this.textosHuecos = {};
 
-        // Tres filas con cuatro piezas cada una
+        // tres filas de cuatro piezas
         for (let fila = 0; fila < 3; fila++) {
+
             for (let columna = 0; columna < 4; columna++) {
 
                 let pieza = fila * 4 + columna + 1;
 
                 let x = 65 + columna * 66 + (fila % 2) * 33;
-                let y = 122 + fila * 57;
+                let y = 150 + fila * 57;
 
                 let esHueco = this.huecos.includes(pieza);
 
                 let color = esHueco ? 0x182033 : 0x38516b;
 
-                //Fichas propiamente
-                let ficha = this.add.polygon(x, y, this.puntosHexagono, color)
-                .setOrigin(0.5)
-                .setStrokeStyle(2, 0xffd166);
+                let ficha = this.add.polygon(
+                    x, y, this.puntosHexagono, color
+                ).setOrigin(0.5)
+                 .setStrokeStyle(2, 0xffd166);
 
                 let texto;
 
                 if (esHueco) {
-                    texto = String(this.huecos.indexOf(pieza) + 1);
+                    texto = String(
+                        this.huecos.indexOf(pieza) + 1
+                    );
                 }
                 else {
                     texto = 'P' + pieza;
                 }
-               
-                let etiqueta = this.add.text(x, y, texto, {
-                    fontSize: '14px',
-                    color: '#ffffff'
-                }).setOrigin(0.5).setDepth(1);
 
+                let etiqueta = this.crearTexto(
+                    x, y, texto, 14
+                ).setDepth(1);
 
                 if (esHueco) {
 
@@ -203,36 +297,48 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         }
     }
 
+
     crearPiezasOfrecidas() {
+
+        // guardamos los objetos de cada pieza ofrecida
+        this.piezasVisuales = {};
 
         for (let i = 0; i < this.piezasOfrecidas.length; i++) {
 
             let pieza = this.piezasOfrecidas[i];
 
-            // Dos columnas y hasta tres filas
+            // dos columnas y hasta tres filas
             let columna = i % 2;
             let fila = Math.floor(i / 2);
 
             let x = 452 + columna * 115;
-            let y = 119 + fila * 77;
+            let y = 145 + fila * 77;
 
-            this.add.polygon(x, y, this.puntosHexagono, 0x38516b)
-                .setOrigin(0.5)
-                .setStrokeStyle(2, 0xffd166);
+            let ficha = this.add.polygon(
+                x, y, this.puntosHexagono, 0x38516b
+            ).setOrigin(0.5)
+             .setStrokeStyle(2, 0xffd166);
 
-            // Letra que recibe la pieza en este QTE
-            this.add.text(x, y - 12, pieza.letra, {
-                fontSize: '20px',
-                color: '#ffffff'
-            }).setOrigin(0.5).setDepth(1);
+            // letra asignada a la pieza
+            let textoLetra = this.crearTexto(
+                x, y - 12, pieza.letra, 20
+            ).setDepth(1);
 
-            // Identificador provisional para comprobarlo
-            this.add.text(x, y + 14, 'P' + pieza.pieza, {
-                fontSize: '12px',
-                color: '#ffd166'
-            }).setOrigin(0.5).setDepth(1);
+            // identificador provisional hasta incorporar los assets
+            let textoPieza = this.crearTexto(
+                x, y + 14,
+                'P' + pieza.pieza,
+                12, '#ffd166'
+            ).setDepth(1);
+
+            this.piezasVisuales[pieza.letra] = {
+                ficha: ficha,
+                textoLetra: textoLetra,
+                textoPieza: textoPieza
+            };
         }
     }
+
 
     procesarTecla(evento) {
 
@@ -241,60 +347,68 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         }
 
         let tecla = evento.key.toUpperCase();
-        
-        // Confirmamos las respuestas introducidas
+
+        // confirmamos las respuestas con enter
         if (tecla === 'ENTER') {
+
             this.comprobarResultado();
             return;
         }
 
         let numero = Number(tecla);
 
-        // Seleccionamos un hueco válido
-        if (Number.isInteger(numero) &&
+        // seleccionamos un hueco valido
+        if (
+            Number.isInteger(numero) &&
             numero >= 1 &&
-            numero <= this.huecos.length) {
+            numero <= this.huecos.length
+        ) {
 
             this.huecoSeleccionado = numero;
+            this.actualizarTablero();
 
-            console.log('Hueco seleccionado:', numero);
             return;
         }
 
-        // No podemos colocar una pieza sin seleccionar un hueco
+        // necesitamos seleccionar primero un hueco
         if (this.huecoSeleccionado === null) {
             return;
         }
 
-        // Comprobamos si la letra pertenece a una pieza ofrecida
-        for (let i = 0; i < this.piezasOfrecidas.length; i++) {
+        // comprobamos si la letra pertenece a una pieza ofrecida
+        for (let pieza of this.piezasOfrecidas) {
 
-            if (tecla === this.piezasOfrecidas[i].letra) {
+            if (tecla === pieza.letra) {
 
-                this.colocarPieza(this.huecoSeleccionado, tecla);
-                this.huecoSeleccionado = null;
+                this.colocarPieza(
+                    this.huecoSeleccionado, tecla
+                );
+
                 return;
             }
         }
     }
 
+
     colocarPieza(numero, letra) {
 
-        // Si la pieza ya estaba colocada, liberamos su hueco anterior
+        // liberamos el hueco anterior si la pieza ya estaba colocada
         for (let i = 1; i <= this.huecos.length; i++) {
 
             if (this.respuestas[i] === letra) {
+
                 delete this.respuestas[i];
             }
         }
 
         this.respuestas[numero] = letra;
-        
-        //Actualizamos 
-        this.actualizarTablero();
+        this.huecoSeleccionado = null;
 
-        console.log('Respuestas:', this.respuestas);
+        // actualizamos el tablero y las piezas disponibles
+        this.actualizarTablero();
+        this.actualizarPiezasOfrecidas();
     }
+
 
     actualizarTablero() {
 
@@ -302,20 +416,34 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
             let letra = this.respuestas[numero];
 
-            // Si el hueco no tiene pieza, recuperamos su aspecto original
-            if (letra === undefined) {
+            let ficha = this.fichasHuecos[numero];
+            let etiqueta = this.textosHuecos[numero];
 
-                this.fichasHuecos[numero].setFillStyle(0x182033);
-                this.textosHuecos[numero].setText(String(numero));
+            // destacamos el hueco seleccionado
+            if (numero === this.huecoSeleccionado) {
+
+                ficha.setStrokeStyle(3, 0x80ed99);
             }
             else {
 
-                // Buscamos la pieza asociada a la letra introducida
-                let pieza = this.piezasOfrecidas.find(p => p.letra === letra);
+                ficha.setStrokeStyle(2, 0xffd166);
+            }
 
-                this.fichasHuecos[numero].setFillStyle(0x38516b);
+            // recuperamos el aspecto original si esta vacio
+            if (letra === undefined) {
 
-                this.textosHuecos[numero].setText(
+                ficha.setFillStyle(0x182033);
+                etiqueta.setText(String(numero));
+            }
+            else {
+
+                let pieza = this.piezasOfrecidas.find(
+                    p => p.letra === letra
+                );
+
+                ficha.setFillStyle(0x38516b);
+
+                etiqueta.setText(
                     numero + letra + '\nP' + pieza.pieza
                 );
             }
@@ -323,14 +451,43 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
     }
 
 
+    actualizarPiezasOfrecidas() {
+
+        // obtenemos las letras de las piezas ya colocadas
+        let utilizadas = Object.values(this.respuestas);
+
+        for (let pieza of this.piezasOfrecidas) {
+
+            let visual = this.piezasVisuales[pieza.letra];
+
+            let opacidad = 1;
+
+            // oscurecemos las piezas que ya estan en el tablero
+            if (utilizadas.includes(pieza.letra)) {
+
+                opacidad = 0.35;
+            }
+
+            visual.ficha.setAlpha(opacidad);
+            visual.textoLetra.setAlpha(opacidad);
+            visual.textoPieza.setAlpha(opacidad);
+        }
+    }
+
+
     comprobarResultado() {
+
+        if (this.terminado) {
+            return;
+        }
 
         let aciertos = 0;
 
-        // Comparamos las respuestas del jugador con las soluciones
+        // comparamos las respuestas con las soluciones
         for (let i = 1; i <= this.huecos.length; i++) {
 
             if (this.respuestas[i] === this.soluciones[i]) {
+
                 aciertos++;
             }
         }
@@ -340,14 +497,13 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         let calidad = 'fallo';
 
         if (porcentaje === 1) {
+
             calidad = 'perfecto';
         }
         else if (porcentaje >= 0.5) {
+
             calidad = 'bien';
         }
-
-        console.log('Aciertos:', aciertos);
-        console.log('Resultado:', calidad);
 
         this.terminarQTE(calidad);
     }

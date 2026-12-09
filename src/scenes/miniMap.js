@@ -17,6 +17,25 @@ export default class MiniMap extends Phaser.Scene{
     }
     //creacion de objetos en la escena
     create() {
+        // mantenemos las dimensiones originales con mayor resolucion
+        this.cameras.main.setZoom(2);
+        this.cameras.main.centerOn(328, 188);
+
+        // conservamos los bordes del pixel art del mapa
+        let texturasPixelArt = [
+            'miniMapBack',
+            'minimapchar',
+            'fence',
+            'levelPadColor'
+        ];
+
+        for (let clave of texturasPixelArt) {
+            this.textures.get(clave).setFilter(
+                Phaser.Textures.FilterMode.NEAREST
+            );
+        }
+
+        /** */
         this.background = this.add.image(-40,0, 'miniMapBack').setOrigin(0, 0);
         this.background.setDisplaySize(700, 400);
         
@@ -24,18 +43,22 @@ export default class MiniMap extends Phaser.Scene{
         this.setBounds();
 
         this.playerCube = new PlayerMap(this, 100, 150, 'minimapchar');
+
+        //primer enfrentamiento
         this.levelPad1 = new LevelPad(this, 172, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad1, (PlayerMap, LevelPad) =>{
             this.levelPad1.NextLevel('combat', this.progress, 0) //LLama al método del tipo consumible
         });
 
+        //segundo enfrentamiento
         this.levelPad2 = new LevelPad(this, 342, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad2, (PlayerMap, LevelPad) =>{
             this.levelPad2.NextLevel('combat', this.progress, 1) //LLama al método del tipo consumible
         });
 
+        //jefe final
         this.levelPad3 = new LevelPad(this, 520, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad3, (PlayerMap, LevelPad) =>{
