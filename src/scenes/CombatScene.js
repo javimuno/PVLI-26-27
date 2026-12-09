@@ -8,8 +8,35 @@ export default class CombatScene extends Phaser.Scene {
         super({ key: 'combat' });
     }
 
-    init(datos = {}) {
-        this.combate = new Combat(datos.auraMaximaJugador, datos.auraMaximaEnemigo);
+   init(datos = {}) {
+
+        // guardamos el nivel y el progreso recibido desde el mapa
+        this.nivel = datos.nivel ?? 0;
+        this.progress = datos.progress ?? 0;
+
+        // controlamos que el final del combate solo se gestione una vez
+        this.finProgramado = false;
+        this.saliendoCombate = false;
+
+        this.combate = new Combat(
+            datos.auraMaximaJugador,
+            datos.auraMaximaEnemigo,
+            'jugador',
+            this.nivel
+        );
+    }
+
+    nombreEnemigo() {
+
+        if (this.nivel === 0) {
+            return 'Anne Siedad';
+        }
+        else if (this.nivel === 1) {
+            return 'Tristeza';
+        }
+        else {
+            return 'Jefe Final';
+        }
     }
 
     preload() {
@@ -336,6 +363,14 @@ export default class CombatScene extends Phaser.Scene {
             });
         }
 
+        if (accion.bonusArrollo > 0) {
+
+            partes.push({
+                texto: '+' + accion.bonusArrollo + ' Arrollo',
+                color: '#ff8fbc'
+            });
+        }
+
         // resultado final del ataque
         partes.push({
             texto: '= ' + accion.danioFinal,
@@ -416,6 +451,29 @@ export default class CombatScene extends Phaser.Scene {
                 );
             }
         }
+        else if (accion.tipo === 'romperitmo') {
+
+            if (accion.objetivo !== null) {
+
+                this.textoAccionEnemigo.setText(
+                    'Romperritmo: elimina la marca de ' +
+                    accion.objetivo
+                );
+            }
+            else {
+
+                this.textoAccionEnemigo.setText(
+                    'Romperritmo: sin efecto'
+                );
+            }
+        }
+
+        else if (accion.tipo === 'arrollo') {
+
+            this.textoAccionEnemigo.setText(
+                'Aura arrolladora: próximo ataque con daño +10'
+            );
+        }
         else {
             this.mostrarDesgloseDanio(accion);
         }
@@ -424,8 +482,15 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     actualizarPantalla() {
+
         this.visual.actualizarPantalla();
+
+        // comprobamos si ha terminado el enfrentamiento
+        if (this.combate.resultado !== null) {
+            this.finEscena();
+        }
     }
+
     reiniciarCombate() {
 
         if (this.combatDebug.estaAbierto()) {
@@ -436,19 +501,46 @@ export default class CombatScene extends Phaser.Scene {
             return;
         }
 
-        // reiniciamos con los valores originales del combate
+        // reiniciamos el mismo enfrentamiento
         this.scene.restart({
             auraMaximaJugador: this.combate.auraMaximaJugador,
-            auraMaximaEnemigo: this.combate.auraMaximaEnemigo
+            auraMaximaEnemigo: this.combate.auraMaximaEnemigo,
+            progress: this.progress,
+            nivel: this.nivel
         });
     }
 
-    volverAlMenu(){
-        if(this.combate.resultado===null){
+    volverAlMenu() {
+
+        if (this.combate.resultado === null || this.saliendoCombate) {
             return;
         }
 
-        this.scene.start('mainMenu')
+        this.saliendoCombate = true;
+
+        // si perdemos debemos empezar el recorrido desde el principio
+        if (this.combate.resultado === 'derrota') {
+
+            this.scene.start('minimap', {
+                progress: 0
+            });
+
+            return;
+        }
+
+        // si derrotamos al jefe final completamos la partida
+        if (this.nivel === 2) {
+
+            this.scene.start('mainMenu');
+            return;
+        }
+
+        // desbloqueamos el siguiente enfrentamiento
+        this.calcularProgreso();
+
+        this.scene.start('minimap', {
+            progress: this.progress
+        });
     }
 
     accionProteccion() {
@@ -549,6 +641,28 @@ export default class CombatScene extends Phaser.Scene {
                 800, this.accionEnemigo, [], this
             );
         }
+    }
+
+    calcularProgreso() {
+
+        // desbloqueamos el siguiente nivel si acabamos de superar el actual
+        if (this.progress === this.nivel && this.progress < 2) {
+            this.progress++;
+        }
+    }
+
+    finEscena() {
+
+        // evitamos programar varias transiciones
+        if (this.finProgramado) {
+            return;
+        }
+
+        this.finProgramado = true;
+
+        this.time.delayedCall(1000, () => {
+            this.volverAlMenu();
+        });
     }
 
 }

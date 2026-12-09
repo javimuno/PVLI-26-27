@@ -5,7 +5,9 @@ import actualizarFavorPublico from './favorPublico.js';
 import { sortearTurnosGashapon, sortearBonusGashapon } from './gashapon.js';
 export default class Combat {
 
-    constructor(auraMaximaJugador=100,auraMaximaEnemigo=100,turnoInicial='jugador'){
+    constructor(auraMaximaJugador=100,auraMaximaEnemigo=100,turnoInicial='jugador',nivelActual=0){
+        
+        this.nivelActual = nivelActual;
         this.auraMaximaJugador =auraMaximaJugador;
         this.auraMaximaEnemigo =auraMaximaEnemigo;
         this.auraJugador = this.auraMaximaJugador;
@@ -21,6 +23,8 @@ export default class Combat {
         this.rachaPerfectos=0;
         this.proteccionCargada=false;
         this.proteccionActiva=false;
+        // bonificacion de daño del jefe final
+        this.arrollo = false;
         this.favorPublico = 0; //favor empieza neutral
         // turnos restantes hasta que aparezca el gashapon
         this.turnosGashapon = sortearTurnosGashapon();
@@ -226,6 +230,22 @@ export default class Combat {
             this.proteccionActiva = false;
         }
 
+        // bonificacion de aura arrolladora
+        let bonusArrollo = 0;
+
+        if (this.arrollo) {
+
+            danioMaximo += 10;
+
+            // solo consumimos la bonificacion si se inflige daño
+            if (danio > 0) {
+
+                bonusArrollo = 10;
+                danio += bonusArrollo;
+                this.arrollo = false;
+            }
+        }
+
         //gestion de daños
         let auraAnterior = this.auraJugador;
         this.auraJugador = this.auraJugador - danio;
@@ -252,6 +272,7 @@ export default class Combat {
             bonusGashapon: 0,
             bonusFuego: 0,
             bonusFavor: bonusFavor,
+            bonusArrollo: bonusArrollo,
             reduccionGashapon: reduccionGashapon
         };
 
@@ -468,29 +489,64 @@ export default class Combat {
         return auraAnterior - this.auraEnemigo;
     }
 
-    // guarda decission enemiga
-    prepararIntencionEnemigo() {
+    // seleccionamos la habilidad especial segun el enemigo
+    tipoEspecial() {
+
+        if (this.nivelActual === 0) {
+            return 'sobrepensar';
+        }
+        else if (this.nivelActual === 1) {
+            return 'romperitmo';
+        }
+        else {
+            return 'arrollo';
+        }
+    }
+
+    // guarda la siguiente decision del enemigo
+    prepararIntencionEnemigo(forzarEspecial = false) {
+
         if (this.resultado !== null) {
             this.intencionEnemigo = null;
             return;
         }
-         //comprobacion de si han pasado dos acciones
-        if (this.contadorEnemigo === 2) {
-            this.intencionEnemigo = {
-                tipo: 'sobrepensar',
-                danioMaximo: 0
-            };
 
-            return;
+        // cada tres acciones el enemigo puede usar su habilidad especial
+        if (this.contadorEnemigo === 2) {
+
+            let usarEspecial = true;
+
+            // tristeza solo puede usar romperritmo si tiene una marca
+            if (this.nivelActual === 1) {
+
+                usarEspecial = this.marcaEnemigo !== null &&
+                    (forzarEspecial || Math.random() < 0.5);
+            }
+
+            if (usarEspecial) {
+
+                this.intencionEnemigo = {
+                    tipo: this.tipoEspecial(),
+                    danioMaximo: 0
+                };
+
+                return;
+            }
         }
 
-        let indice = Math.floor(Math.random() * this.ataquesEnemigo.length);
+        // si no utiliza su habilidad especial realiza un ataque normal
+        let indice = Math.floor(
+            Math.random() * this.ataquesEnemigo.length
+        );
+
         let ataque = this.ataquesEnemigo[indice];
 
         this.intencionEnemigo = {
             tipo: 'ataque',
             ataque: ataque,
-            danioMaximo: calcularDanioQTE(ataque.danioBase, 'perfecto')
+            danioMaximo: calcularDanioQTE(
+                ataque.danioBase, 'perfecto'
+            )
         };
     }
 
@@ -511,6 +567,7 @@ export default class Combat {
             return true;
         }
 
+        /**ATAQUES ESPECIALES */
         if (this.intencionEnemigo.tipo === 'sobrepensar') {
 
             this.ultimaAccion = {
@@ -527,6 +584,44 @@ export default class Combat {
 
             // modifica la carta
             this.ultimaAccion.objetivo = this.aplicarSobrepensar();
+
+            return true;
+        }
+        if (this.intencionEnemigo.tipo === 'romperitmo') {
+
+            this.ultimaAccion = {
+                actor: 'enemigo',
+                tipo: 'romperitmo',
+                familia: 'Romperitmo',
+                danioFinal: 0,
+                danioAplicado: 0,
+                objetivo: null
+            };
+
+            // devolvemos el turno al jugador
+            this.iniciarTurnoJugador();
+
+            // eliminamos la marca elemental
+            this.ultimaAccion.objetivo = this.aplicarRomperitmo();
+
+            return true;
+        }
+
+        if (this.intencionEnemigo.tipo === 'arrollo') {
+
+            this.ultimaAccion = {
+                actor: 'enemigo',
+                tipo: 'arrollo',
+                familia: 'Aura arrolladora',
+                danioFinal: 0,
+                danioAplicado: 0,
+                objetivo: null
+            };
+
+            // preparamos la bonificacion para el siguiente ataque
+            this.arrollo = true;
+
+            this.iniciarTurnoJugador();
 
             return true;
         }
@@ -689,5 +784,19 @@ export default class Combat {
         this.bonusGashapon = null;
 
         return true;
+    }
+
+    // elimina la marca elemental que tiene el enemigo
+    aplicarRomperitmo() {
+
+        if (this.resultado !== null) {
+            return null;
+        }
+
+        let marca = this.marcaEnemigo;
+
+        this.marcaEnemigo = null;
+
+        return marca;
     }
 }

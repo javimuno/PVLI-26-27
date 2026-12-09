@@ -232,20 +232,26 @@ export default class CombatDebug {
             () => this.forzarGashapon('proteccion')
         );
 
-        // alternamos entre ataque normal y sobrepensar
+        // alternamos entre ataque normal y habilidad especial
         this.crearControl(
             466, 280,
-            () => 'Intención: ' + this.combate.intencionEnemigo.tipo,
+
+            () => 'Intención: ' +
+                this.combate.intencionEnemigo.tipo,
+
             () => {
 
-                if (this.combate.intencionEnemigo.tipo === 'sobrepensar') {
+                if (this.combate.intencionEnemigo.tipo !== 'ataque') {
+
                     this.combate.contadorEnemigo = 0;
                 }
                 else {
+
                     this.combate.contadorEnemigo = 2;
                 }
 
-                this.combate.prepararIntencionEnemigo();
+                // evitamos depender del azar durante las pruebas
+                this.combate.prepararIntencionEnemigo(true);
             }
         );
 

@@ -75,7 +75,7 @@ export default class CombatVisual {
         this.imagen('hud_gold', 540, 10, 264, 64);
         this.imagen('anne_portrait', 548, 17, 50, 50);
         this.imagen('portrait_frame', 546, 15, 54, 54);
-        e.crearTexto(608, 17, 'ANNE SIEDAD', 13, '#30231d', true);
+        e.crearTexto(608, 17, e.nombreEnemigo().toUpperCase(), 13, '#30231d', true);
         e.textoEnemigo = e.crearTexto(792, 18, '', 13, '#30231d', true).setOrigin(1, 0);
         e.fondoBarraEnemigo = e.add.rectangle(608, 34, 184, 11, 0x191c29).setOrigin(0);
         e.barraEnemigo = e.add.rectangle(608, 34, 184, 11, 0xd88585).setOrigin(0);
@@ -277,12 +277,48 @@ export default class CombatVisual {
         else if (c.intencionEnemigo.tipo === 'sobrepensar') {
             e.textoIntencion.setText('INTENCIÓN ENEMIGA\nSobrepensar: +1 dificultad\nSin daño');
         }
+        else if (c.intencionEnemigo.tipo === 'romperitmo') {
+
+            e.textoIntencion.setText(
+                'INTENCIÓN ENEMIGA\n' +
+                'Romperritmo: elimina marca\n' +
+                'Sin daño'
+            );
+        }
+        else if (c.intencionEnemigo.tipo === 'arrollo') {
+
+            e.textoIntencion.setText(
+                'INTENCIÓN ENEMIGA\n' +
+                'Aura arrolladora\n' +
+                'Prepara +10 de daño'
+            );
+        }
         else {
+
             let intencion = c.intencionEnemigo;
             let maximo = intencion.danioMaximo;
-            if (c.favorPublico === -2) maximo++;
-            e.textoIntencion.setText('INTENCIÓN ENEMIGA\n' + intencion.ataque.familia + ' / ' +
-                intencion.ataque.dificultad + '\nHasta ' + maximo + ' de daño');
+
+            if (c.favorPublico === -2) {
+                maximo++;
+            }
+
+            // incluimos el daño adicional del jefe
+            if (c.arrollo) {
+                maximo += 10;
+            }
+
+            let textoDanio = 'Hasta ' + maximo + ' de daño';
+
+            if (c.arrollo) {
+                textoDanio += ' (+10 Arrollo)';
+            }
+
+            e.textoIntencion.setText(
+                'INTENCIÓN ENEMIGA\n' +
+                intencion.ataque.familia + ' / ' +
+                intencion.ataque.dificultad + '\n' +
+                textoDanio
+            );
         }
 
         // datos variables de las cartas
@@ -311,6 +347,8 @@ export default class CombatVisual {
         else if (c.resultado === 'derrota') e.textoTurno.setText('DERROTA');
         else e.textoTurno.setText(c.turno === 'jugador' ? 'TU TURNO' : 'TURNO ENEMIGO');
         e.botonMenu.setVisible(c.resultado !== null);
+        e.botonMenu.setText(
+        c.resultado === 'victoria' && e.nivel === 2? 'Volver al menú': 'Volver al mapa');
 
         // mantenemos el mismo momento de activacion de gashapon
         if (c.resultado === null && c.turno === 'jugador' && c.bonusGashapon !== null) {
