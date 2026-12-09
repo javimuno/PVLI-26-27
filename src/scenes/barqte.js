@@ -17,16 +17,14 @@ export default class BarQTE extends Phaser.Scene{
         this.result = false;
         this.calidad = 'fallo';
         this.xAzul = 200;
-        this.tiempo = 5000;
 
         this.fondo2 = this.add.image(328, 188, 'playerCube');
         this.fondo2.setDisplaySize(656, 376);
 
-        this.timeleft = this.time.delayedCall(this.tiempo, () => {
+        this.timeleft = this.time.delayedCall(5000, () => {
             console.log("Fallo");
             this.result = true;
             this.bar.setVelocity(0, 0);
-            this.finEvento();
 
         })
 
@@ -45,7 +43,7 @@ export default class BarQTE extends Phaser.Scene{
         if(this.result != true)
         {
             //Barra tiempo
-            this.insideBar.width -= (600 / this.tiempo) * delta;
+            this.insideBar.width -= delta / 10;
             this.color = Phaser.Display.Color.Interpolate.ColorWithColor(this.red, this.green, 1, this.insideBar.width / 600);
             this.insideBar.setFillStyle(Phaser.Display.Color.GetColor(this.color.r, this.color.g, this.color.b));
 
@@ -86,15 +84,19 @@ export default class BarQTE extends Phaser.Scene{
         console.log(position);
 
         this.bad = this.physics.add.image(328, 150, 'darkBlue');
+        this.bad.body.setAllowGravity(false);
         this.bad.setDisplaySize(600, 30);
         
         this.mid = this.physics.add.image(position, 150, 'lightBlue');
+        this.mid.body.setAllowGravity(false);
         this.mid.setDisplaySize(this.xAzul, 30);
 
         this.good = this.physics.add.image(position, 150, 'yellow');
-        this.good.setDisplaySize(this.xAzul/2.5, 30);
+        this.good.body.setAllowGravity(false);
+        this.good.setDisplaySize(this.xAzul/2, 30);
 
         this.bar = this.physics.add.image(328, 150, 'bar');
+        this.bar.body.setAllowGravity(false);
         this.bar.setDisplaySize(5, 40);
         this.bar.setVelocity(-this.speed, 0);
         this.bar.body.setSize(5,5);
@@ -108,17 +110,17 @@ export default class BarQTE extends Phaser.Scene{
         this.result = true;
 
         // Comprobar colisiones con good
-        if(this.physics.overlap(this.bar, this.good)) {
+        if(this.physics.collide(this.bar, this.good)) {
             this.calidad = 'perfecto';
         }
 
         // Comprobar colisiones con mid
-        else if (this.physics.overlap(this.bar, this.mid)) {
+        else if (this.physics.collide(this.bar, this.mid)) {
             this.calidad = 'bien';
         }
 
         //Comprobar colisiones con bad
-        else if (this.physics.overlap(this.bar, this.bad)) {
+        else if (this.physics.collide(this.bar, this.bad)) {
             this.calidad = 'fallo';
         }
 
@@ -155,6 +157,7 @@ export default class BarQTE extends Phaser.Scene{
 
     finEvento()
     {
+        this.bar.setVelocity(0, 0);
         this.timeleft.remove();
         
         this.time.delayedCall(1500, () => 
