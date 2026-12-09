@@ -18,6 +18,20 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         this.temporizador = null;
     }
 
+    preload() {
+
+        // cargamos las doce piezas del mosaico
+        for (let i = 1; i <= 12; i++) {
+
+            let numero = String(i).padStart(2, '0');
+
+            this.load.image(
+                'carcass_' + i,
+                'assets/carcassoneal/pieza_' + numero + '.png'
+            );
+        }
+    }
+
     create() {
 
         // mantenemos el espacio de diseño original
@@ -212,6 +226,8 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             disponibles.splice(indice, 1);
             this.huecos.push(pieza);
         }
+        //ordenación homogenea
+        this.huecos.sort((a,b)=>a-b);
 
         // mezclamos las piezas retiradas sin alterar los huecos
         let pendientes = this.huecos.slice();
@@ -251,6 +267,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         // guardamos los objetos que representan los huecos
         this.fichasHuecos = {};
         this.textosHuecos = {};
+        this.imagenesHuecos = {};
 
         // tres filas de cuatro piezas
         for (let fila = 0; fila < 3; fila++) {
@@ -264,34 +281,34 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
                 let esHueco = this.huecos.includes(pieza);
 
-                let color = esHueco ? 0x182033 : 0x38516b;
-
-                let ficha = this.add.polygon(
-                    x, y, this.puntosHexagono, color
-                ).setOrigin(0.5)
-                 .setStrokeStyle(2, 0xffd166);
-
-                let texto;
+                // imagen correspondiente a esta posicion
+                let imagen = this.add.image(
+                    x, y, 'carcass_' + pieza
+                ).setDisplaySize(66, 76);
 
                 if (esHueco) {
-                    texto = String(
-                        this.huecos.indexOf(pieza) + 1
-                    );
-                }
-                else {
-                    texto = 'P' + pieza;
-                }
 
-                let etiqueta = this.crearTexto(
-                    x, y, texto, 14
-                ).setDepth(1);
+                    // ocultamos la imagen hasta que el jugador coloque una pieza
+                    imagen.setVisible(false);
 
-                if (esHueco) {
+                    let ficha = this.add.polygon(
+                        x, y,
+                        this.puntosHexagono,
+                        0x182033
+                    ).setOrigin(0.5)
+                    .setStrokeStyle(2, 0xffd166);
 
                     let numero = this.huecos.indexOf(pieza) + 1;
 
+                    let etiqueta = this.crearTexto(
+                        x, y, String(numero), 20
+                    ).setDepth(1);
+
+                    etiqueta.setStroke('#182033', 4);
+
                     this.fichasHuecos[numero] = ficha;
                     this.textosHuecos[numero] = etiqueta;
+                    this.imagenesHuecos[numero] = imagen;
                 }
             }
         }
@@ -314,27 +331,21 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             let x = 452 + columna * 115;
             let y = 145 + fila * 77;
 
-            let ficha = this.add.polygon(
-                x, y, this.puntosHexagono, 0x38516b
-            ).setOrigin(0.5)
-             .setStrokeStyle(2, 0xffd166);
+            // imagen de la pieza que puede colocar el jugador
+            let ficha = this.add.image(
+                x, y, 'carcass_' + pieza.pieza
+            ).setDisplaySize(66, 76);
 
-            // letra asignada a la pieza
+            // colocamos la letra fuera para no tapar la ilustracion
             let textoLetra = this.crearTexto(
-                x, y - 12, pieza.letra, 20
-            ).setDepth(1);
-
-            // identificador provisional hasta incorporar los assets
-            let textoPieza = this.crearTexto(
-                x, y + 14,
-                'P' + pieza.pieza,
-                12, '#ffd166'
+                x + 46, y,
+                pieza.letra,
+                20, '#ffd166'
             ).setDepth(1);
 
             this.piezasVisuales[pieza.letra] = {
                 ficha: ficha,
-                textoLetra: textoLetra,
-                textoPieza: textoPieza
+                textoLetra: textoLetra
             };
         }
     }
@@ -410,7 +421,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
     }
 
 
-    actualizarTablero() {
+   actualizarTablero() {
 
         for (let numero = 1; numero <= this.huecos.length; numero++) {
 
@@ -418,6 +429,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
             let ficha = this.fichasHuecos[numero];
             let etiqueta = this.textosHuecos[numero];
+            let imagen = this.imagenesHuecos[numero];
 
             // destacamos el hueco seleccionado
             if (numero === this.huecoSeleccionado) {
@@ -429,24 +441,57 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
                 ficha.setStrokeStyle(2, 0xffd166);
             }
 
-            // recuperamos el aspecto original si esta vacio
+            // si el hueco esta vacio ocultamos su imagen
             if (letra === undefined) {
 
-                ficha.setFillStyle(0x182033);
+                imagen.setVisible(false);
+
+                ficha.setFillStyle(0x182033, 1);
+
                 etiqueta.setText(String(numero));
+                etiqueta.setY(ficha.y);
             }
             else {
 
+                // buscamos la pieza que ha elegido el jugador
                 let pieza = this.piezasOfrecidas.find(
                     p => p.letra === letra
                 );
 
-                ficha.setFillStyle(0x38516b);
+                // mostramos su imagen en el hueco
+                imagen.setTexture('carcass_' + pieza.pieza);
+                imagen.setDisplaySize(66, 76);
+                imagen.setVisible(true);
 
-                etiqueta.setText(
-                    numero + letra + '\nP' + pieza.pieza
-                );
+                // dejamos visible solamente el borde del hexagono
+                ficha.setFillStyle(0x182033, 0);
+
+                // desplazamos la etiqueta para no tapar el dibujo
+                etiqueta.setText(numero + letra);
+                etiqueta.setY(ficha.y + 23);
             }
+        }
+    }
+
+    actualizarPiezasOfrecidas() {
+
+        // obtenemos las letras de las piezas ya colocadas
+        let utilizadas = Object.values(this.respuestas);
+
+        for (let pieza of this.piezasOfrecidas) {
+
+            let visual = this.piezasVisuales[pieza.letra];
+
+            let opacidad = 1;
+
+            // oscurecemos las piezas que ya estan en el tablero
+            if (utilizadas.includes(pieza.letra)) {
+
+                opacidad = 0.35;
+            }
+
+            visual.ficha.setAlpha(opacidad);
+            visual.textoLetra.setAlpha(opacidad);
         }
     }
 
