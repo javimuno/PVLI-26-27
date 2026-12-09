@@ -3,7 +3,7 @@ export default class PlayerMap extends Phaser.GameObjects.Sprite{
         super(scene, x, y, texture);
 
         this.scene.add.existing(this)
-        this.setDisplaySize(45,45);
+        this.setDisplaySize(60,60);
         this.scene.physics.add.existing(this);
         this.body.setSize(10, 30);
         this.body.allowGravity = false;
@@ -17,16 +17,21 @@ export default class PlayerMap extends Phaser.GameObjects.Sprite{
 
         if(this.cursors.down.isDown){
             this.body.setVelocity(0, 100);
+            this.play('playerMove', true);
         }else if(this.cursors.up.isDown){
             this.body.setVelocity(0, -100);
+            this.play('playerMove', true);
         }else if(this.cursors.left.isDown){
             this.body.setVelocity(-100, 0);
             this.setFlipX(true);
+            this.play('playerMove', true);
         }else if(this.cursors.right.isDown){
             this.body.setVelocity(100, 0);
             this.setFlipX(false);
+            this.play('playerMove', true);
         }else{
             this.body.setVelocity(0, 0);
+            this.play('playerIdle', true);
         }
     }
 }

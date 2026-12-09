@@ -26,7 +26,8 @@ export default class MiniMap extends Phaser.Scene{
             'miniMapBack',
             'minimapchar',
             'fence',
-            'levelPadColor'
+            'levelPadColor',
+            'enemymapchar'
         ];
 
         for (let clave of texturasPixelArt) {
@@ -45,14 +46,16 @@ export default class MiniMap extends Phaser.Scene{
         this.playerCube = new PlayerMap(this, 100, 150, 'minimapchar');
 
         //primer enfrentamiento
-        this.levelPad1 = new LevelPad(this, 172, 300, 'levelPadColor');
+        this.levelPad1 = new LevelPad(this, 172, 300, 'enemymapchar');
+        this.levelPad1.play('anneIdle', true);
 
         this.physics.add.collider(this.playerCube, this.levelPad1, (PlayerMap, LevelPad) =>{
             this.levelPad1.NextLevel('combat', this.progress, 0) //LLama al método del tipo consumible
         });
 
         //segundo enfrentamiento
-        this.levelPad2 = new LevelPad(this, 342, 300, 'levelPadColor');
+        this.levelPad2 = new LevelPad(this, 342, 300, 'enemymapchar');
+        this.levelPad2.play('sadIdle', true);
 
         this.physics.add.collider(this.playerCube, this.levelPad2, (PlayerMap, LevelPad) =>{
             this.levelPad2.NextLevel('combat', this.progress, 1) //LLama al método del tipo consumible
