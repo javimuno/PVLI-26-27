@@ -73,6 +73,14 @@ export default class CombatScene extends Phaser.Scene {
         this.cameras.main.centerOn(410, 235);
         this.cameras.main.setBackgroundColor('#182033');
 
+        // sonidos
+        this.music = this.sound.add(this.musicaActual(), { volume: 0.05 , loop: true });
+        this.selectSound = this.sound.add('selectSound', { volume: 0.5 });
+        this.gachaSound = this.sound.add('gachabeep', { volume: 0.2 });
+        this.gachaWhomp = this.sound.add('gachawoop', { volume: 0.2 });
+
+        this.music.play();
+
         this.gashaponActivo = false;
         this.resultadoGashaponActivo = false;
         this.teclaGashapon = null;
@@ -164,6 +172,7 @@ export default class CombatScene extends Phaser.Scene {
         let resultado = 'fallo';
         let mensaje = 'Sin premio';
         if (acierto) {
+            this.gachaSound.play();
             resultado = bonus;
             if (bonus === 'recuperacion') {
                 let recuperada = this.combate.auraJugador - auraAntes;
@@ -172,6 +181,8 @@ export default class CombatScene extends Phaser.Scene {
             else if (bonus === 'impulso') mensaje = '+2 daño';
             else if (bonus === 'proteccion') mensaje = '-2 daño recibido';
         }
+        else this.gachaWhomp.play();
+
         if (this.temporizadorGashapon !== null) {
             this.temporizadorGashapon.remove(false);
             this.temporizadorGashapon = null;
@@ -235,6 +246,8 @@ export default class CombatScene extends Phaser.Scene {
             return;
         }
 
+        //Sonido reproducido al pulsar
+        this.selectSound.play();
         //DIFERENCIA DE CARTAS
         if (ataque.familia === 'Aura') {
 
@@ -244,11 +257,12 @@ export default class CombatScene extends Phaser.Scene {
 
                 finalizar: (calidad) => {
                     this.scene.resume();
+                    this.music.volume = 0.05;
                     this.resolverAtaqueJugador(indice, calidad);
                 }
             }
         );
-
+        this.music.volume = 0.01;
         this.scene.pause();
         return;
         }
@@ -259,11 +273,12 @@ export default class CombatScene extends Phaser.Scene {
 
                 finalizar: (calidad) => {
                     this.scene.resume();
+                    this.music.volume = 0.05;
                     this.resolverAtaqueJugador(indice, calidad);
                 }
             }
         );
-
+        this.music.volume = 0.01;
         this.scene.pause();
         return;
         }
@@ -274,11 +289,12 @@ export default class CombatScene extends Phaser.Scene {
 
                 finalizar: (calidad) => {
                     this.scene.resume();
+                    this.music.volume = 0.05;
                     this.resolverAtaqueJugador(indice, calidad);
                 }
             }
         );
-
+        this.music.volume = 0.005;
         this.scene.pause();
         return;
         }   
@@ -660,6 +676,22 @@ export default class CombatScene extends Phaser.Scene {
         }
     }
 
+    musicaActual() {
+        let a;
+
+        if(this.nivel == 0) {
+            a = 'annemusic';
+        }
+        else if(this.nivel == 1) {
+            a = 'sadmusic';
+        }
+        else {
+            a = 'phonksito';
+        }
+
+        return a;
+    }
+
     finEscena() {
 
         // evitamos programar varias transiciones
@@ -680,6 +712,10 @@ export default class CombatScene extends Phaser.Scene {
         // esperamos a que termine la animacion
         this.time.delayedCall(700, () => {
             this.visual.mostrarResultadoCombate();
+            });
+        this.music.stop();
+        this.time.delayedCall(1000, () => {
+            this.volverAlMenu();
         });
     }
 

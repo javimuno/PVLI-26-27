@@ -26,7 +26,8 @@ export default class MiniMap extends Phaser.Scene{
             'miniMapBack',
             'minimapchar',
             'fence',
-            'levelPadColor'
+            'levelPadColor',
+            'enemymapchar'
         ];
 
         for (let clave of texturasPixelArt) {
@@ -38,23 +39,30 @@ export default class MiniMap extends Phaser.Scene{
         /** */
         this.background = this.add.image(-40,0, 'miniMapBack').setOrigin(0, 0);
         this.background.setDisplaySize(700, 400);
+        this.musicMap = this.sound.add('minimapmusic', { volume: 0.05, loop: true });
+        this.levelBell = this.sound.add('levelBell', { volume: 0.1 });
         
+        this.musicMap.play();
 
         this.setBounds();
 
         this.playerCube = new PlayerMap(this, 100, 150, 'minimapchar');
 
         //primer enfrentamiento
-        this.levelPad1 = new LevelPad(this, 172, 300, 'levelPadColor');
+        this.levelPad1 = new LevelPad(this, 172, 300, 'enemymapchar');
+        this.levelPad1.play('anneIdle', true);
 
         this.physics.add.collider(this.playerCube, this.levelPad1, (PlayerMap, LevelPad) =>{
+            this.endScene();
             this.levelPad1.NextLevel('combat', this.progress, 0) //LLama al método del tipo consumible
         });
 
         //segundo enfrentamiento
-        this.levelPad2 = new LevelPad(this, 342, 300, 'levelPadColor');
+        this.levelPad2 = new LevelPad(this, 342, 300, 'enemymapchar');
+        this.levelPad2.play('sadIdle', true);
 
         this.physics.add.collider(this.playerCube, this.levelPad2, (PlayerMap, LevelPad) =>{
+            this.endScene();
             this.levelPad2.NextLevel('combat', this.progress, 1) //LLama al método del tipo consumible
         });
 
@@ -62,6 +70,7 @@ export default class MiniMap extends Phaser.Scene{
         this.levelPad3 = new LevelPad(this, 520, 300, 'levelPadColor');
 
         this.physics.add.collider(this.playerCube, this.levelPad3, (PlayerMap, LevelPad) =>{
+            this.endScene();
             this.levelPad3.NextLevel('combat', this.progress, 2) //LLama al método del tipo consumible
         });
     }
@@ -85,6 +94,9 @@ export default class MiniMap extends Phaser.Scene{
         else this.physics.world.setBounds(50, 95, 565, 260);
     }
 
-
-
+    endScene() {
+        this.playerCube.walkSound.destroy();
+        this.levelBell.play();
+        this.musicMap.stop();
+    }
 }

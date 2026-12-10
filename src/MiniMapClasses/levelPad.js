@@ -3,9 +3,8 @@ export default class LevelPad extends Phaser.GameObjects.Sprite{
         super(scene, x, y, texture);
 
         this.scene.add.existing(this);
-        this.setDisplaySize(45,45);
+        this.setDisplaySize(60,60);
         this.scene.physics.add.existing(this);
-        this.body.allowGravity = false;
     }
     preUpdate(t, dt){
         super.preUpdate(t, dt);

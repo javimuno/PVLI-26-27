@@ -22,8 +22,13 @@ export default class BarQTE extends Phaser.Scene{
         this.xAzul = 200;
         this.tiempo = 5000;
 
-        this.fondo2 = this.add.image(328, 188, 'playerCube');
-        this.fondo2.setDisplaySize(656, 376);
+        //sonido
+        this.clockSound = this.sound.add('clock', { volume: 0.5 });
+        this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+
+        this.clockSound.play();
+
+        this.cameras.main.setBackgroundColor('#182033');
 
         this.timeleft = this.time.delayedCall(this.tiempo, () => {
             console.log("Fallo");
@@ -173,8 +178,9 @@ export default class BarQTE extends Phaser.Scene{
         this.bar.setVelocity(0, 0);
         this.timeleft.remove();
 
+        this.clockSound.stop();
+        this.endSound.play();
         this.time.delayedCall(1500, () => {
-
             this.scene.stop();
             this.finalizar(this.calidad);
         });

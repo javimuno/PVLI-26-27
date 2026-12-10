@@ -16,6 +16,13 @@ export default class DiscordantQte extends Phaser.Scene {
         this.calidad = false;
         this.terminado = false;
         this.tiempo = 5000;
+
+        //sonido
+        this.clockSound = this.sound.add('clock', { volume: 0.5 });
+        this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+
+        this.clockSound.play();
+
         // Contador inicial
         this.timeleft = this.time.delayedCall(this.tiempo, () => {
             this.fin = true;
@@ -41,7 +48,7 @@ export default class DiscordantQte extends Phaser.Scene {
         this.nextCard = this.cardsPos;
 
         //Creación de fondo y barra de tiempo
-        this.fondo2 = this.add.image(328, 188, 'playerCube');
+        this.cameras.main.setBackgroundColor('#182033');
         this.insideBar = this.add.rectangle(325, 60, 600, 32, '#95ff00');
         this.add.image(328, 59, 'barTime');
 
@@ -123,6 +130,8 @@ export default class DiscordantQte extends Phaser.Scene {
 
         this.timeleft.remove();
 
+        this.clockSound.stop();
+        this.endSound.play();
         this.time.delayedCall(1500, () => {
 
             this.scene.stop();
