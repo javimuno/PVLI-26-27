@@ -23,6 +23,8 @@ export default class MainMenu extends Phaser.Scene {
         this.load.image('dCards', 'assets/discordCard.png');
         this.load.image('barTime', 'assets/timeBar.png');
         this.load.image('fence', 'assets/fence.png');
+        this.load.image('flechas', 'assets/flechas.png');
+        this.load.image('espacio', 'assets/espacio.png');
 
         this.load.audio('mapWalk', 'assets/Sonidos/steps.mp3');
         this.load.audio('levelBell', 'assets/Sonidos/Bell.mp3');

@@ -39,7 +39,9 @@ export default class BarQTE extends Phaser.Scene{
         })
 
         //Construye el QTE
-        
+        this.imgEspacio = this.add.image(328, 275, 'espacio');
+        this.imgEspacio.setDisplaySize(400, 67);
+
         this.buildBar(this.selectDificultad(this.dificultad));
 
         //Consrtuye la barra de tiempo
@@ -110,6 +112,8 @@ export default class BarQTE extends Phaser.Scene{
         this.bar.setDisplaySize(5, 40);
         this.bar.setVelocity(-this.speed, 0);
         this.bar.body.setSize(5,5);
+
+        
 
     }
 

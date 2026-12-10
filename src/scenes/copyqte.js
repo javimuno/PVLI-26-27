@@ -39,6 +39,9 @@ export default class CopyQTE extends Phaser.Scene{
         this.greenBox = [];
         this.arrow = [];
 
+        this.imgFlechas = this.add.image(328, 300, 'flechas');
+        this.imgFlechas.setDisplaySize(200, 150);
+
         this.nFlechas = this.selectDificultad(this.dificultad);
         this.consrtuirFlechas(this.nFlechas);
         this.inicializarBarraTiempo();
