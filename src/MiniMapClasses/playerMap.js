@@ -9,11 +9,15 @@ export default class PlayerMap extends Phaser.GameObjects.Sprite{
         this.body.allowGravity = false;
         this.body.collideWorldBounds = true;
         this.cursors = this.scene.input.keyboard.createCursorKeys();
+        this.soundExists = true;
+
+        this.walkSound = this.scene.sound.add('mapWalk', { loop: true });
     }
 
     
     preUpdate(t, dt){
         super.preUpdate(t, dt);
+        let walking = true;
 
         if(this.cursors.down.isDown){
             this.body.setVelocity(0, 100);
@@ -32,6 +36,14 @@ export default class PlayerMap extends Phaser.GameObjects.Sprite{
         }else{
             this.body.setVelocity(0, 0);
             this.play('playerIdle', true);
+            walking = false;
+        }
+
+        if(this.soundExists && walking && !this.walkSound.isPlaying) {
+            this.walkSound.play();
+        }
+        else if(this.soundExists && !walking && this.walkSound.isPlaying) {
+            this.walkSound.stop();
         }
     }
 }

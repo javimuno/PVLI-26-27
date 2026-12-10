@@ -39,6 +39,12 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         this.cameras.main.centerOn(328, 188);
         this.cameras.main.setBackgroundColor('#182033');
 
+        //sonido
+        this.clockSound = this.sound.add('clock', { volume: 0.5 });
+        this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+
+        this.clockSound.play();
+
         this.crearTexto(
             328, 89, 'AURA CARCASSONEAL', 18
         );
@@ -192,6 +198,9 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             this.temporizador = null;
         }
 
+        this.clockSound.stop();
+        this.endSound.play();
+        
         this.scene.stop();
         this.finalizar(calidad);
     }

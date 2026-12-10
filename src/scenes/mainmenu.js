@@ -24,6 +24,18 @@ export default class MainMenu extends Phaser.Scene {
         this.load.image('barTime', 'assets/timeBar.png');
         this.load.image('fence', 'assets/fence.png');
 
+        this.load.audio('mapWalk', 'assets/Sonidos/steps.mp3');
+        this.load.audio('levelBell', 'assets/Sonidos/Bell.mp3');
+        this.load.audio('minimapmusic', 'assets/Sonidos/MusicBit.mp3');
+        this.load.audio('selectSound', 'assets/Sonidos/CardsSound.mp3');
+        this.load.audio('clock', 'assets/Sonidos/ClockTimer.mp3');
+        this.load.audio('qtefin', 'assets/Sonidos/EndQte.mp3');
+        this.load.audio('sadmusic', 'assets/Sonidos/sadMusic.mp3');
+        this.load.audio('annemusic', 'assets/Sonidos/AnneMusic.mp3');
+        this.load.audio('phonksito', 'assets/Sonidos/Phonksito.mp3');
+        this.load.audio('gachabeep', 'assets/Sonidos/GachaSound.mp3');
+        this.load.audio('gachawoop', 'assets/Sonidos/GachaMal.mp3');
+
         this.load.text('discordOpt', 'assets/opcionesDiscord.txt');
 
         this.load.spritesheet('minimapchar', 'assets/MinimapCharacter.png', {
