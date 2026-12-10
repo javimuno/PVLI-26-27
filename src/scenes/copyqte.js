@@ -182,7 +182,7 @@ export default class CopyQTE extends Phaser.Scene{
         else if (dificultad === 'dificil')
         {
             this.numFlechas = 8;
-            this.tiempo = 3000;
+            this.tiempo = 4000;
         }
 
         return this.numFlechas;
