@@ -414,7 +414,7 @@ export default class CombatVisual {
             this.iconoMarca.setTexture('cv_' + this.iconosElemento[marca]).setDisplaySize(15, 15);
         }
         let veneno = '';
-        if (c.venenoPendiente && c.resultado === null) veneno = '-4 próx.';
+        if (c.venenoPendiente && c.resultado === null) veneno = '-7 próx.';
         else if (c.danioVenenoTurno > 0) veneno = '-' + c.danioVenenoTurno + ' Aura';
         e.textoVeneno.setText(veneno);
         this.iconoVeneno.setVisible(veneno !== '');

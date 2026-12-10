@@ -18,9 +18,12 @@ export default class CombatScene extends Phaser.Scene {
         this.finProgramado = false;
         this.saliendoCombate = false;
 
+        // aura maxima segun el enfrentamiento
+        let auraEnemigos = [100, 115, 130];
+
         this.combate = new Combat(
-            datos.auraMaximaJugador,
-            datos.auraMaximaEnemigo,
+            datos.auraMaximaJugador ?? 100,
+            datos.auraMaximaEnemigo ?? auraEnemigos[this.nivel],
             'jugador',
             this.nivel
         );
