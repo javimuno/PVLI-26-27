@@ -22,8 +22,13 @@ export default class CopyQTE extends Phaser.Scene{
         this.calidad = 'fallo';
         this.tiempo = 5000;
 
-        this.fondo2 = this.add.image(328, 188, 'playerCube');
-        this.fondo2.setDisplaySize(656, 376);
+        //sonido
+        this.clockSound = this.sound.add('clock', { volume: 0.5 });
+        this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+
+        this.clockSound.play();
+
+        this.cameras.main.setBackgroundColor('#182033');
 
         this.timeleft = this.time.delayedCall(this.tiempo, () => {
             console.log("fallo");
@@ -196,6 +201,8 @@ export default class CopyQTE extends Phaser.Scene{
         this.terminado = true;
         this.timeleft.remove();
 
+        this.clockSound.stop();
+        this.endSound.play();
         this.time.delayedCall(1500, () => 
         {
             console.log("1,5 segundos despues del ataque");

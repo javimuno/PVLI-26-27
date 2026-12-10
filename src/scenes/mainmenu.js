@@ -18,19 +18,41 @@ export default class MainMenu extends Phaser.Scene {
         this.load.image('darkBlue', 'assets/dark-blue.png');
         this.load.image('lightBlue', 'assets/light-blue.png');
         this.load.image('yellow', 'assets/yellow.png');
-        this.load.image('minimapchar', 'assets/MinimapCharacter.png');
         this.load.image('arrow', 'assets/flecha.png');
         this.load.image('green', 'assets/green.png');
         this.load.image('dCards', 'assets/discordCard.png');
         this.load.image('barTime', 'assets/timeBar.png');
         this.load.image('fence', 'assets/fence.png');
 
+        this.load.audio('mapWalk', 'assets/Sonidos/steps.mp3');
+        this.load.audio('levelBell', 'assets/Sonidos/Bell.mp3');
+        this.load.audio('minimapmusic', 'assets/Sonidos/MusicBit.mp3');
+        this.load.audio('selectSound', 'assets/Sonidos/CardsSound.mp3');
+        this.load.audio('clock', 'assets/Sonidos/ClockTimer.mp3');
+        this.load.audio('qtefin', 'assets/Sonidos/EndQte.mp3');
+        this.load.audio('sadmusic', 'assets/Sonidos/sadMusic.mp3');
+        this.load.audio('annemusic', 'assets/Sonidos/AnneMusic.mp3');
+        this.load.audio('phonksito', 'assets/Sonidos/Phonksito.mp3');
+        this.load.audio('gachabeep', 'assets/Sonidos/GachaSound.mp3');
+        this.load.audio('gachawoop', 'assets/Sonidos/GachaMal.mp3');
+
         this.load.text('discordOpt', 'assets/opcionesDiscord.txt');
+
+        this.load.spritesheet('minimapchar', 'assets/MinimapCharacter.png', {
+            frameWidth: 30,
+            frameHeight: 30
+        });
+
+        this.load.spritesheet('enemymapchar', 'assets/enemiesMap.png', {
+            frameWidth: 30,
+            frameHeight: 30
+        });
 
     }
     //creacion de objetos en la escena
 
     create() {
+        this.createAnims();
         // mantenemos las dimensiones originales con mayor resolucion
         this.cameras.main.setZoom(2);
         this.cameras.main.centerOn(328, 188);
@@ -48,11 +70,37 @@ export default class MainMenu extends Phaser.Scene {
 
     //actualizacion repetida mientras la escena esta activa
     update() {
-
-
     }
 
+    createAnims() {
+        this.anims.create({
+            key: 'playerIdle',
+            frames: this.anims.generateFrameNumbers('minimapchar', { start: 1, end: 8 }),
+            frameRate: 6,
+            repeat: -1
+        });
 
+        this.anims.create({
+            key: 'playerMove',
+            frames: this.anims.generateFrameNumbers('minimapchar', { start: 10, end: 15 }),
+            frameRate: 6,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: 'anneIdle',
+            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 0, end: 2 }),
+            frameRate: 3,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: 'sadIdle',
+            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 3, end: 8 }),
+            frameRate: 4,
+            repeat: -1
+        });
+    }
 
 
 }

@@ -39,6 +39,12 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         this.cameras.main.centerOn(328, 188);
         this.cameras.main.setBackgroundColor('#182033');
 
+        //sonido
+        this.clockSound = this.sound.add('clock', { volume: 0.5 });
+        this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+
+        this.clockSound.play();
+
         this.crearTexto(
             328, 89, 'AURA CARCASSONEAL', 18
         );
@@ -192,6 +198,9 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             this.temporizador = null;
         }
 
+        this.clockSound.stop();
+        this.endSound.play();
+        
         this.scene.stop();
         this.finalizar(calidad);
     }
@@ -314,6 +323,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         }
     }
 
+
     crearPiezasOfrecidas() {
 
         // guardamos los objetos de cada pieza ofrecida
@@ -348,6 +358,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             };
         }
     }
+
 
     procesarTecla(evento) {
 
@@ -490,6 +501,30 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
             visual.ficha.setAlpha(opacidad);
             visual.textoLetra.setAlpha(opacidad);
+        }
+    }
+
+
+    actualizarPiezasOfrecidas() {
+
+        // obtenemos las letras de las piezas ya colocadas
+        let utilizadas = Object.values(this.respuestas);
+
+        for (let pieza of this.piezasOfrecidas) {
+
+            let visual = this.piezasVisuales[pieza.letra];
+
+            let opacidad = 1;
+
+            // oscurecemos las piezas que ya estan en el tablero
+            if (utilizadas.includes(pieza.letra)) {
+
+                opacidad = 0.35;
+            }
+
+            visual.ficha.setAlpha(opacidad);
+            visual.textoLetra.setAlpha(opacidad);
+            visual.textoPieza.setAlpha(opacidad);
         }
     }
 
