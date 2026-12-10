@@ -104,8 +104,21 @@ export default class CombatScene extends Phaser.Scene {
 
         this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
         this.events.once('shutdown', () => {
-            this.input.keyboard.off('keydown', this.comprobarTeclaGashapon, this);
+
+            this.input.keyboard.off(
+                'keydown', this.comprobarTeclaGashapon, this
+            );
+
+            // detenemos y liberamos los sonidos del combate
+            this.music.stop();
+            this.music.destroy();
+
+            this.selectSound.destroy();
+            this.gachaSound.destroy();
+            this.gachaWhomp.destroy();
+            this.gachaPop.destroy();
         });
+        
         this.actualizarPantalla();
     }
 
