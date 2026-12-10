@@ -13,16 +13,31 @@ export default class CombatVisual {
             hielo: 'icon_ice',
             veneno: 'icon_venom'
         };
+
+        this.nombresAtaque = {
+            Mirada: 'Mirada dominante',
+            Pose: 'Pose imposible',
+            Aura: 'Aura Carcasson'
+        };
     }
 
     cargarRecursos() {
         let e = this.escena;
         let recursos = {
+
             backgrounds: ['plaza_mewing'],
-            characters: ['paquito_idle', 'anne_idle', 'paquito_portrait', 'anne_portrait'],
+
+            characters: [
+                'paquito_idle', 'paquito_portrait',
+                'anne_idle', 'anne_portrait',
+                'tristeza_idle', 'tristeza_portrait',
+                'boss_idle', 'boss_portrait'
+            ],            
+            
             ui: ['hud_gold', 'favor_panel', 'turn_panel',
                 'intention_panel', 'log_panel', 'card_frame_fire', 'card_frame_ice',
                 'card_frame_poison', 'card_frame_defense', 'button_panel', 'gashapon_panel', 'portrait_frame'],
+           
             icons: ['icon_mirada', 'icon_pose', 'icon_aura', 'icon_defensa',
                 'icon_fire', 'icon_ice', 'icon_venom', 'icon_gashapon',
                 'icon_impulse', 'icon_protection']
@@ -44,17 +59,192 @@ export default class CombatVisual {
             .setOrigin(0).setDisplaySize(ancho, alto);
     }
 
+    /**animaciones tweens */
+
+    // pequeño movimiento de respiracion
+    animarIdle(personaje, duracion) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            scaleY: personaje.scaleY * 1.025,
+            duration: duracion,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // desplazamos al personaje y su sombra al atacar
+    animarAtaque(actor, acierto) {
+
+        let personaje;
+        let sombra;
+        let desplazamiento = acierto ? 32 : 12;
+
+        if (actor === 'jugador') {
+
+            personaje = this.spriteJugador;
+            sombra = this.sombraJugador;
+        }
+        else {
+
+            personaje = this.spriteEnemigo;
+            sombra = this.sombraEnemigo;
+            desplazamiento = -desplazamiento;
+        }
+
+        this.escena.tweens.add({
+            targets: [personaje, sombra],
+            x: personaje.x + desplazamiento,
+            duration: 130,
+            yoyo: true,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // pequeño pulso al activar una habilidad
+    animarPulso(personaje) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            scaleX: personaje.scaleX * 1.08,
+            duration: 160,
+            yoyo: true,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // parpadeo breve al recibir daño
+    animarImpacto(personaje) {
+
+        this.escena.tweens.add({
+            targets: personaje,
+            alpha: 0.35,
+            duration: 65,
+            delay: 100,
+            yoyo: true,
+            repeat: 1,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // desvanecemos al personaje derrotado
+    animarDerrota(actor) {
+
+        let personaje;
+        let sombra;
+
+        if (actor === 'jugador') {
+
+            personaje = this.spriteJugador;
+            sombra = this.sombraJugador;
+        }
+        else {
+
+            personaje = this.spriteEnemigo;
+            sombra = this.sombraEnemigo;
+        }
+
+        this.escena.tweens.add({
+            targets: [personaje, sombra],
+            alpha: 0,
+            duration: 500,
+            ease: 'Sine.InOut'
+        });
+    }
+
+    // seleccionamos la animacion segun el resultado de la accion
+    animarAccion(accion) {
+
+        let c = this.escena.combate;
+
+        // el enemigo pierde su turno por hielo
+        if (accion.tipo === 'congelado') {
+            return;
+        }
+
+        // habilidades especiales enemigas
+        if (
+            accion.tipo === 'sobrepensar' ||
+            accion.tipo === 'romperitmo' ||
+            accion.tipo === 'arrollo'
+        ) {
+            this.animarPulso(this.spriteEnemigo);
+            return;
+        }
+
+        // ataques normales
+        let acierto = accion.danioAplicado > 0 ||
+            accion.danioBloqueado > 0;
+
+        this.animarAtaque(accion.actor, acierto);
+
+        if (accion.actor === 'jugador') {
+
+            if (accion.danioAplicado > 0 && c.auraEnemigo > 0) {
+                this.animarImpacto(this.spriteEnemigo);
+            }
+        }
+        else {
+
+            if (accion.danioBloqueado > 0) {
+                this.animarPulso(this.spriteJugador);
+            }
+            else if (accion.danioAplicado > 0 && c.auraJugador > 0) {
+                this.animarImpacto(this.spriteJugador);
+            }
+        }
+    }
+
     crearPaneles() {
+
         let e = this.escena;
 
-        // escenario y personajes, separados para poder animarlos mas adelante
-        this.imagen('plaza_mewing', 16, 82, 788, 214).setDepth(-20);
-        e.add.ellipse(247, 287, 115, 13, 0x241d30, 0.35).setDepth(-19);
-        e.add.ellipse(570, 287, 108, 13, 0x241d30, 0.35).setDepth(-19);
-        this.imagen('paquito_idle', 247, 289, 166, 166)
-            .setOrigin(0.5, 1).setDepth(-19);
-        this.imagen('anne_idle', 570, 289, 158, 158)
-            .setOrigin(0.5, 1).setDepth(-19);
+        // seleccionamos los recursos del enemigo segun el nivel
+        let enemigo = 'anne';
+
+        if (e.nivel === 1) {
+            enemigo = 'tristeza';
+        }
+        else if (e.nivel === 2) {
+            enemigo = 'boss';
+        }
+
+        // tamaño y posicion de los personajes
+        let xJugador = 300;
+        let xEnemigo = 520;
+        let tamEnemigo = 166;
+
+        // damos algo mas de presencia al jefe final
+        if (e.nivel === 2) {
+            tamEnemigo = 174;
+        }
+
+        // escenario
+        this.imagen('plaza_mewing', 16, 82, 788, 214)
+            .setDepth(-20);
+
+       // sombras de los personajes
+        this.sombraJugador = e.add.ellipse(xJugador, 287, 115, 13, 0x241d30, 0.35)
+            .setDepth(-19);
+
+        this.sombraEnemigo = e.add.ellipse(xEnemigo, 287, 108, 13, 0x241d30, 0.35)
+            .setDepth(-19);
+
+        // personaje del jugador
+        this.spriteJugador = this.imagen('paquito_idle', xJugador, 289, 166, 166)
+            .setOrigin(0.5, 1)
+            .setDepth(-19);
+
+        // personaje del enemigo
+        this.spriteEnemigo = this.imagen(enemigo + '_idle', xEnemigo, 289, tamEnemigo, tamEnemigo)
+            .setOrigin(0.5, 1)
+            .setDepth(-19);
+
+        // animaciones de reposo
+        this.animarIdle(this.spriteJugador, 900);
+        this.animarIdle(this.spriteEnemigo, 1100);
+
 
         // hud del jugador
         this.imagen('hud_gold', 16, 10, 264, 64);
@@ -71,9 +261,9 @@ export default class CombatVisual {
         this.proteccionHUD = this.imagen('icon_protection', 222, 50, 15, 15).setVisible(false);
         this.textoProteccionHUD = e.crearTexto(239, 51, '-2', 11, '#75d5ff').setVisible(false);
 
-        // hud del primer enemigo
+        // hud del enemigo
         this.imagen('hud_gold', 540, 10, 264, 64);
-        this.imagen('anne_portrait', 548, 17, 50, 50);
+        this.imagen(enemigo + '_portrait', 548, 17, 50, 50);
         this.imagen('portrait_frame', 546, 15, 54, 54);
         e.crearTexto(608, 17, e.nombreEnemigo().toUpperCase(), 13, '#30231d', true);
         e.textoEnemigo = e.crearTexto(792, 18, '', 13, '#30231d', true).setOrigin(1, 0);
@@ -95,7 +285,7 @@ export default class CombatVisual {
         this.imagen('log_panel', 16, 304, 788, 62);
         e.add.rectangle(28, 335, 764, 1, 0x526078).setOrigin(0);
         this.imagen('paquito_portrait', 29, 307, 26, 26);
-        this.imagen('anne_portrait', 29, 338, 26, 26);
+        this.imagen(enemigo + '_portrait', 29, 338, 26, 26);
         e.textoAccionJugador = e.crearTexto(62, 320, '', 13, '#a5c9d7').setOrigin(0,0.5);
         e.textoAccionEnemigo = e.crearTexto(62, 350, '', 13, '#cba2b0').setOrigin(0,0.5);
         e.desgloseJugador = [];
@@ -137,12 +327,7 @@ export default class CombatVisual {
         e.crearTexto(678, 427, 'Consume el turno', 10, '#584536');
 
         // botones inferiores
-        this.fondoMenu = this.imagen('button_panel', 16, 449, 137, 20)
-            .setInteractive({ useHandCursor: true }).setVisible(false);
-        this.fondoMenu.on('pointerdown', e.volverAlMenu, e);
-        e.botonMenu = e.crearTexto(84.5, 459, 'Volver al menú', 12).setOrigin(0.5);
-        e.botonMenu.setInteractive({ useHandCursor: true });
-        e.botonMenu.on('pointerdown', e.volverAlMenu, e);
+        
         let fondoReinicio = this.imagen('button_panel', 691, 449, 113, 20)
             .setInteractive({ useHandCursor: true });
         fondoReinicio.on('pointerdown', e.reiniciarCombate, e);
@@ -172,7 +357,7 @@ export default class CombatVisual {
         this.imagen('icon_gashapon', 36, 102, 43, 43);
         e.crearTexto(83, 102, 'GASHAPON', 14, '#38291f', true);
         e.estadoHudGashapon = e.crearTexto(83, 123, '', 11, '#38291f');
-        e.iconoRuletaGashapon = e.add.image(207, 127, 'gash_icon_recuperacion').setDisplaySize(28, 28);
+        e.iconoRuletaGashapon = e.add.image(207, 127, 'gash_icon_recuperacion').setDisplaySize(50, 50);
         e.iconoImpulsoGashapon = e.add.image(207, 127, 'gash_icon_impulso').setDisplaySize(28, 28).setVisible(false);
         e.iconoProteccionGashapon = e.add.image(207, 127, 'gash_icon_proteccion').setDisplaySize(28, 28).setVisible(false);
     }
@@ -235,7 +420,7 @@ export default class CombatVisual {
             this.iconoMarca.setTexture('cv_' + this.iconosElemento[marca]).setDisplaySize(15, 15);
         }
         let veneno = '';
-        if (c.venenoPendiente && c.resultado === null) veneno = '-4 próx.';
+        if (c.venenoPendiente && c.resultado === null) veneno = '-7 próx.';
         else if (c.danioVenenoTurno > 0) veneno = '-' + c.danioVenenoTurno + ' Aura';
         e.textoVeneno.setText(veneno);
         this.iconoVeneno.setVisible(veneno !== '');
@@ -250,7 +435,6 @@ export default class CombatVisual {
             this.iconosCartas[i].setTexture('cv_' + this.iconosElemento[elemento]).setDisplaySize(14, 14);
         }
         e.fondoProteccion.setAlpha(disponible && e.combate.puedeUsarProteccion() ? 1 : 0.86);
-        this.fondoMenu.setVisible(e.combate.resultado !== null);
     }
     actualizarPantalla() {
         let e = this.escena;
@@ -326,7 +510,8 @@ export default class CombatVisual {
         let coloresElemento = { fuego: '#a83d21', hielo: '#175b87', veneno: '#6f328f' };
         for (let i = 0; i < e.botonesAtaque.length; i++) {
             let ataque = c.ataquesJugador[i];
-            e.botonesAtaque[i].setText(ataque.familia);
+            let nombreMostrado = this.nombresAtaque[ataque.familia] ?? ataque.familia;
+            e.botonesAtaque[i].setText(nombreMostrado);
             e.textosDanio[i].setText('Daño base: ' + ataque.danioBase);
             let dificultad = ataque.dificultad;
             let color = coloresDificultad[dificultad];
@@ -346,10 +531,7 @@ export default class CombatVisual {
         if (c.resultado === 'victoria') e.textoTurno.setText('VICTORIA');
         else if (c.resultado === 'derrota') e.textoTurno.setText('DERROTA');
         else e.textoTurno.setText(c.turno === 'jugador' ? 'TU TURNO' : 'TURNO ENEMIGO');
-        e.botonMenu.setVisible(c.resultado !== null);
-        e.botonMenu.setText(
-        c.resultado === 'victoria' && e.nivel === 2? 'Volver al menú': 'Volver al mapa');
-
+       
         // mantenemos el mismo momento de activacion de gashapon
         if (c.resultado === null && c.turno === 'jugador' && c.bonusGashapon !== null) {
             e.mostrarGashapon();
@@ -358,5 +540,211 @@ export default class CombatVisual {
         let disponible = c.resultado === null && c.turno === 'jugador' &&
             !e.gashaponActivo && !e.resultadoGashaponActivo;
         this.actualizarCartas(disponible);
+    }
+    // mostramos el resultado del enfrentamiento
+    mostrarResultadoCombate() {
+
+        let e = this.escena;
+
+        let victoria = e.combate.resultado === 'victoria';
+        let victoriaFinal = victoria && e.nivel === 2;
+
+        let color = victoria ? 0xd5b77c : 0xb97676;
+        let colorTexto = victoria ? '#f0cf87' : '#e59b94';
+
+        let cabecera = 'PLAZA DEL MEWING';
+        let titulo = '¡VICTORIA!';
+        let subtitulo = 'Has derrotado a ' + e.nombreEnemigo();
+        let mensaje = '';
+        let textoBoton = 'Continuar';
+        let retrato = 'anne_portrait';
+
+        // seleccionamos los textos segun el enfrentamiento
+        if (e.nivel === 0) {
+
+            mensaje = 'Has superado tu ansiedad.\n' +
+                'Tu aura sigue creciendo.';
+        }
+        else if (e.nivel === 1) {
+
+            retrato = 'tristeza_portrait';
+
+            mensaje = 'Has superado tu tristeza.\n' +
+                'Solo queda un último desafío.';
+        }
+
+        // final de la partida
+        if (victoriaFinal) {
+
+            cabecera = 'THE LASTS OF CLASS · AURA';
+            titulo = '¡AURA DOMINADA!';
+            subtitulo = 'Has conquistado la Plaza del Mewing';
+
+            mensaje = 'La verdadera aura nace de dominar\n' +
+                'tus propias emociones.';
+
+            retrato = 'paquito_portrait';
+            textoBoton = 'Volver al menú';
+        }
+
+        // derrota del jugador
+        if (!victoria) {
+
+            titulo = 'DERROTA';
+            subtitulo = 'Tu aura se ha agotado';
+
+            mensaje = 'Hasta la mejor pose tiene sus malos momentos.\n' +
+                'Levántate y vuelve a intentarlo.';
+
+            retrato = 'paquito_portrait';
+            textoBoton = 'Volver a intentarlo';
+        }
+
+        // oscurecemos el combate
+        let fondo = e.add.rectangle(
+            410, 235, 820, 470, 0x080c15, 0.85
+        ).setDepth(1999).setInteractive();
+
+        // agrupamos los elementos del panel
+        let panel = e.add.container(410, 235)
+            .setDepth(2000);
+
+        let marco = e.add.rectangle(
+            0, 0, 460, 350, 0x101622
+        ).setStrokeStyle(2, color);
+
+        let interior = e.add.rectangle(
+            0, 0, 446, 336, 0x232b3c
+        ).setStrokeStyle(1, color, 0.35);
+
+        panel.add([marco, interior]);
+
+        // cabecera
+        panel.add(
+            e.crearTexto(0, -148, cabecera, 11, colorTexto, true)
+                .setOrigin(0.5)
+        );
+
+        // retrato y marco
+        let imagenRetrato = e.add.image(
+            0, -95, 'cv_' + retrato
+        ).setDisplaySize(64, 64);
+
+        let marcoRetrato = e.add.image(
+            0, -95, 'cv_portrait_frame'
+        ).setDisplaySize(70, 70);
+
+        panel.add([imagenRetrato, marcoRetrato]);
+
+        // titulo principal
+        panel.add(
+            e.crearTexto(0, -43, titulo, 30, colorTexto, true)
+                .setOrigin(0.5)
+        );
+
+        panel.add(
+            e.crearTexto(0, -12, subtitulo, 16, '#f4e7cd', true)
+                .setOrigin(0.5)
+        );
+
+        // separador
+        panel.add(
+            e.add.rectangle(0, 7, 330, 1, color, 0.6)
+        );
+
+        // mensaje del resultado
+        panel.add(
+            e.crearTexto(0, 32, mensaje, 14, '#c6cad4')
+                .setOrigin(0.5)
+                .setAlign('center')
+        );
+
+        // progreso de la partida
+        if (victoria) {
+
+            for (let i = 0; i < 3; i++) {
+
+                let completado = i <= e.nivel;
+                let colorMarca = completado ? color : 0x495163;
+
+                panel.add(
+                    e.add.rectangle(
+                        -36 + i * 36, 67, 28, 5, colorMarca
+                    )
+                );
+            }
+
+            if (victoriaFinal) {
+
+                panel.add(
+                    e.crearTexto(
+                        0, 91, '¡Gracias por jugar!',
+                        18, colorTexto, true
+                    ).setOrigin(0.5)
+                );
+
+                panel.add(
+                    e.crearTexto(
+                        0, 112, 'Javier · Izan · Cristopher',
+                        11, '#aeb6c5'
+                    ).setOrigin(0.5)
+                );
+            }
+            else {
+
+                panel.add(
+                    e.crearTexto(
+                        0, 91,
+                        'Enfrentamientos superados: ' + (e.nivel + 1) + '/3',
+                        12, '#aeb6c5'
+                    ).setOrigin(0.5)
+                );
+            }
+        }
+        else {
+
+            panel.add(
+                e.crearTexto(
+                    0, 88, 'El recorrido volverá a comenzar.',
+                    12, '#aeb6c5'
+                ).setOrigin(0.5)
+            );
+        }
+
+        // boton de continuacion
+        let boton = e.add.rectangle(
+            0, 143, 190, 32, color
+        ).setStrokeStyle(1, 0xf4e7cd)
+            .setInteractive({ useHandCursor: true });
+
+        let texto = e.crearTexto(
+            0, 143, textoBoton, 14, '#30231d', true
+        ).setOrigin(0.5);
+
+        panel.add([boton, texto]);
+
+        // iluminamos el boton al pasar por encima
+        boton.on('pointerover', () => {
+            boton.setFillStyle(0xf4e7cd);
+        });
+
+        boton.on('pointerout', () => {
+            boton.setFillStyle(color);
+        });
+
+        boton.on('pointerdown', () => {
+            e.volverAlMenu();
+        });
+
+        // animacion de entrada del panel
+        panel.setAlpha(0).setScale(0.95);
+
+        e.tweens.add({
+            targets: panel,
+            alpha: 1,
+            scale: 1,
+            duration: 300,
+            ease: 'Sine.Out'
+        });
     }
 }

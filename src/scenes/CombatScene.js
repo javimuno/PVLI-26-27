@@ -18,9 +18,12 @@ export default class CombatScene extends Phaser.Scene {
         this.finProgramado = false;
         this.saliendoCombate = false;
 
+        // aura maxima segun el enfrentamiento
+        let auraEnemigos = [100, 115, 130];
+
         this.combate = new Combat(
-            datos.auraMaximaJugador,
-            datos.auraMaximaEnemigo,
+            datos.auraMaximaJugador ?? 100,
+            datos.auraMaximaEnemigo ?? auraEnemigos[this.nivel],
             'jugador',
             this.nivel
         );
@@ -32,10 +35,10 @@ export default class CombatScene extends Phaser.Scene {
             return 'Anne Siedad';
         }
         else if (this.nivel === 1) {
-            return 'Tristeza';
+            return 'Triss Teza';
         }
         else {
-            return 'Jefe Final';
+            return 'Adri Nalina';
         }
     }
 
@@ -101,8 +104,21 @@ export default class CombatScene extends Phaser.Scene {
 
         this.input.keyboard.on('keydown', this.comprobarTeclaGashapon, this);
         this.events.once('shutdown', () => {
-            this.input.keyboard.off('keydown', this.comprobarTeclaGashapon, this);
+
+            this.input.keyboard.off(
+                'keydown', this.comprobarTeclaGashapon, this
+            );
+
+            // detenemos y liberamos los sonidos del combate
+            this.music.stop();
+            this.music.destroy();
+
+            this.selectSound.destroy();
+            this.gachaSound.destroy();
+            this.gachaWhomp.destroy();
+            this.gachaPop.destroy();
         });
+        
         this.actualizarPantalla();
     }
 
@@ -119,7 +135,7 @@ export default class CombatScene extends Phaser.Scene {
                 this.tiempoRuletaGashapon = 0;
                 this.indiceRuletaGashapon = (this.indiceRuletaGashapon + 1) % this.premiosGashapon.length;
                 this.iconoRuletaGashapon.setTexture('gash_icon_' + this.premiosGashapon[this.indiceRuletaGashapon]);
-                this.iconoRuletaGashapon.setDisplaySize(28, 28);
+                this.iconoRuletaGashapon.setDisplaySize(50, 50);
             }
         }
     }
@@ -446,6 +462,8 @@ export default class CombatScene extends Phaser.Scene {
 
         let accion = this.combate.ultimaAccion;
 
+        this.visual.animarAccion(accion);
+
         this.limpiarDesgloseDanio('enemigo');
 
         if (accion.tipo === 'congelado') {
@@ -510,6 +528,9 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     reiniciarCombate() {
+        if (this.combate.resultado !== null) {
+            return;
+        }
 
         if (this.combatDebug.estaAbierto()) {
             return;
@@ -610,6 +631,8 @@ export default class CombatScene extends Phaser.Scene {
 
         if (acierto) {
 
+            this.visual.animarPulso(this.visual.spriteJugador);
+
             this.textoAccionJugador.setText(
                 'Defensa: acierto. Bloqueo preparado.'
             );
@@ -641,6 +664,8 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         let accion = this.combate.ultimaAccion;
+
+        this.visual.animarAccion(accion);
 
         this.mostrarDesgloseDanio(accion);
 
@@ -693,9 +718,20 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         this.finProgramado = true;
+
+        // animamos al personaje derrotado
+        if (this.combate.resultado === 'victoria') {
+            this.visual.animarDerrota('enemigo');
+        }
+        else {
+            this.visual.animarDerrota('jugador');
+        }
+
         this.music.stop();
-        this.time.delayedCall(1000, () => {
-            this.volverAlMenu();
+        
+        // esperamos a que termine la animacion
+        this.time.delayedCall(700, () => {
+            this.visual.mostrarResultadoCombate();
         });
     }
 

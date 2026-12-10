@@ -23,7 +23,7 @@ export default class Combat {
         this.rachaPerfectos=0;
         this.proteccionCargada=false;
         this.proteccionActiva=false;
-        // bonificacion de daño del jefe final
+        // bonificacion de daño de Adri Nalina
         this.arrollo = false;
         this.favorPublico = 0; //favor empieza neutral
         // turnos restantes hasta que aparezca el gashapon
@@ -97,11 +97,11 @@ export default class Combat {
 
         // Esta elección puede completar un combo de Fuego.
         if (elemento === 'fuego' && this.marcaEnemigo === 'fuego') {
-            danioMaximo = Math.round(danioMaximo * 1.5);
+            danioMaximo = Math.round(danioMaximo * 1.75);
 
         // El bonus sólo se consigue si la ejecución es Perfecta.
         if (resultadoQTE === 'perfecto') {
-            danio = Math.round(danio * 1.5);
+            danio = Math.round(danio * 1.75);
         }
         }
 
@@ -475,7 +475,7 @@ export default class Combat {
         }
 
         let auraAnterior = this.auraEnemigo;
-        this.auraEnemigo = this.auraEnemigo - 4;
+        this.auraEnemigo = this.auraEnemigo - 7;
 
         if (this.auraEnemigo < 0) {
             this.auraEnemigo = 0;
@@ -516,7 +516,7 @@ export default class Combat {
 
             let usarEspecial = true;
 
-            // tristeza solo puede usar romperritmo si tiene una marca
+            // Triss Teza solo puede usar romperritmo si tiene una marca
             if (this.nivelActual === 1) {
 
                 usarEspecial = this.marcaEnemigo !== null &&
@@ -627,7 +627,7 @@ export default class Combat {
         }
 
         let ataque = this.intencionEnemigo.ataque;
-        let calidad = calidadForzada || sorteoCalidad(ataque);
+        let calidad = calidadForzada || sorteoCalidad(ataque, this.nivelActual);
 
         this.atacarJugador(ataque.danioBase, calidad, ataque);
 

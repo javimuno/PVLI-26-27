@@ -57,11 +57,30 @@ main {
 }
 
 .portada {
-  min-height: 520px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 80px 0;
+  align-items: center;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.portada .etiqueta {
+  margin-bottom: 8px;
+}
+
+.portada h1 {
+  font-size: 3.5rem;
+  margin-bottom: 8px;
+}
+
+.portada h2 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.portada .frase {
+  font-size: 0.95rem;
+  margin: 4px 0;
 }
 
 .etiqueta {
@@ -192,10 +211,17 @@ h2 em {
     width: 88%;
   }
 
-  .portada {
-    min-height: 430px;
-    padding: 60px 0;
-  }
+ .portada {
+  padding: 20px 0;
+}
+
+.portada h1 {
+  font-size: 2.5rem;
+}
+
+.portada h2 {
+  font-size: 1.1rem;
+}
 
   h1 {
     font-size: 3.8rem;
@@ -226,4 +252,441 @@ h2 em {
 
 #juego-phaser canvas {
   display: block;
+}
+
+
+/* guia del jugador */
+
+.guia-intro {
+  max-width: 800px;
+  color: var(--texto-suave);
+  font-size: 1.15rem;
+}
+
+.guia-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 0 50px;
+}
+
+.guia-nav a {
+  padding: 8px 15px;
+  border: 1px solid var(--borde);
+  background: var(--fondo-secundario);
+  color: var(--dorado);
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.guia-nav a:hover {
+  border-color: var(--dorado);
+  background: #253047;
+}
+
+.guia-bloque {
+  padding: 38px 0;
+  border-top: 1px solid var(--borde);
+  scroll-margin-top: 25px;
+}
+
+.guia-bloque > h3,
+.guia-cierre h3 {
+  color: var(--dorado);
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.guia p {
+  color: var(--texto-suave);
+}
+
+.guia .etiqueta {
+  color: var(--dorado);
+}
+
+.guia-doble {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 30px;
+  margin: 25px 0;
+}
+
+/* capturas e imagenes */
+
+.guia-captura {
+  margin: 22px 0;
+}
+
+.guia-captura img,
+.guia-imagen {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+.guia-captura figcaption {
+  margin-top: 10px;
+  color: var(--texto-suave);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.guia-icono {
+  display: block;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin: 0 auto 15px;
+}
+
+.guia-retrato {
+  display: block;
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+/* tarjetas */
+
+.guia-grid {
+  display: grid;
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.guia-tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.guia-tarjeta {
+  background: var(--fondo-secundario);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.guia-tarjeta h4 {
+  font-size: 1.25rem;
+  color: var(--texto);
+  margin: 0 0 12px;
+}
+
+.guia-tarjeta h5 {
+  margin: 20px 0 8px;
+  color: var(--dorado);
+  font-size: 1rem;
+}
+
+.guia-tarjeta p {
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+.guia-tarjeta .guia-subtitulo {
+  color: var(--dorado);
+  font-size: 0.8rem;
+  margin: 0 0 15px;
+}
+
+.guia-ataque h4,
+.guia-ataque .guia-subtitulo {
+  text-align: center;
+}
+
+.guia-valor {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--dorado);
+  margin: 12px 0;
+}
+
+.guia-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-top: 16px;
+  margin-top: 18px;
+  border-top: 1px solid var(--borde);
+  font-size: 0.85rem;
+}
+
+.guia-datos span {
+  color: var(--texto-suave);
+}
+
+.guia-datos strong {
+  text-align: right;
+}
+
+/* teclas y consejos */
+
+.guia-teclas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0;
+}
+
+.guia-teclas kbd {
+  background: var(--fondo);
+  color: var(--dorado);
+  border: 1px solid #59647a;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.guia-consejo {
+  padding: 16px 20px;
+  background: var(--fondo-secundario);
+  border-left: 3px solid var(--dorado);
+  margin: 25px 0 0;
+  font-size: 0.95rem;
+}
+
+.guia-consejo strong {
+  color: var(--dorado);
+}
+
+/* resultados de los qte */
+
+.guia-calidades {
+  text-align: center;
+}
+
+.calidad-perfecto {
+  border-top: 3px solid #80ed99;
+}
+
+.calidad-perfecto .guia-valor {
+  color: #80ed99;
+}
+
+.calidad-bien {
+  border-top: 3px solid var(--dorado);
+}
+
+.calidad-fallo {
+  border-top: 3px solid #ff7777;
+}
+
+.calidad-fallo .guia-valor {
+  color: #ff7777;
+}
+
+/* elementos */
+
+.elemento-fuego,
+.elemento-hielo,
+.elemento-veneno {
+  text-align: center;
+}
+
+.elemento-fuego {
+  border-top: 3px solid #ffad60;
+}
+
+.elemento-fuego .guia-valor {
+  color: #ffad60;
+}
+
+.elemento-hielo {
+  border-top: 3px solid #b3e5fc;
+}
+
+.elemento-hielo .guia-valor {
+  color: #b3e5fc;
+}
+
+.elemento-veneno {
+  border-top: 3px solid #c29afa;
+}
+
+.elemento-veneno .guia-valor {
+  color: #c29afa;
+}
+
+.guia-tarjeta .guia-ejemplo {
+  font-size: 0.85rem;
+  padding-top: 12px;
+  border-top: 1px solid var(--borde);
+}
+
+/* favor del publico */
+
+.guia-favor {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 30px auto;
+  max-width: 450px;
+}
+
+.guia-favor span {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.favor-jugador {
+  color: #80ed99;
+  background: #233d35;
+  border: 1px solid #4d8264;
+}
+
+.favor-neutral {
+  color: var(--dorado);
+  background: #3b3426;
+  border: 1px solid var(--dorado);
+}
+
+.favor-enemigo {
+  color: #ff9999;
+  background: #412e36;
+  border: 1px solid #925c66;
+}
+
+/* rivales */
+
+.rival-anne,
+.rival-triss,
+.rival-adri {
+  text-align: center;
+}
+
+.rival-anne {
+  border-top: 3px solid #ba829e;
+}
+
+.rival-triss {
+  border-top: 3px solid #8199c7;
+}
+
+.rival-adri {
+  border-top: 3px solid #c67865;
+}
+
+/* cierre de la guia */
+
+.guia-cierre {
+  background: var(--fondo-secundario);
+  border: 1px solid var(--dorado);
+  border-radius: 8px;
+  padding: 45px 24px;
+  margin-top: 30px;
+  text-align: center;
+}
+
+.guia-boton {
+  display: inline-block;
+  background: var(--dorado);
+  color: var(--fondo);
+  padding: 13px 28px;
+  margin-top: 15px;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.guia-boton:hover {
+  background: #f0c77e;
+}
+
+/* adaptamos la guia a pantallas pequeñas */
+
+@media (max-width: 900px) {
+
+  .guia-tres {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .guia-doble {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .guia-tres {
+    grid-template-columns: 1fr;
+  }
+
+  .guia-bloque > h3,
+  .guia-cierre h3 {
+    font-size: 1.6rem;
+  }
+
+  .guia-tarjeta {
+    padding: 18px;
+  }
+
+}
+
+/* accesos de la portada */
+
+.portada-acciones {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.portada-acciones .guia-boton {
+  margin-top: 0;
+  padding: 9px 24px;
+}
+
+.portada-secundario {
+  display: inline-block;
+  padding: 12px 28px;
+  margin-top: 15px;
+  border: 1px solid var(--dorado);
+  border-radius: 5px;
+  color: var(--dorado);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.portada-secundario:hover {
+  background: var(--fondo-secundario);
+}
+
+/* presentacion del videojuego */
+
+#juego .imagen-juego {
+  max-width: 1050px;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+#juego .descripcion {
+  padding: 10px 0 50px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#juego-phaser,
+#controles {
+  scroll-margin-top: 20px;
 }
