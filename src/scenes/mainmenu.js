@@ -37,6 +37,7 @@ export default class MainMenu extends Phaser.Scene {
         this.load.audio('gachawoop', 'assets/Sonidos/GachaMal.mp3');
         this.load.audio('gachapop', 'assets/Sonidos/BubbleGacha.mp3');
         this.load.audio('wrong', 'assets/Sonidos/EvilSound.mp3');
+        this.load.audio('tick', 'assets/Sonidos/Tick.mp3');
 
         this.load.text('discordOpt', 'assets/opcionesDiscord.txt');
 

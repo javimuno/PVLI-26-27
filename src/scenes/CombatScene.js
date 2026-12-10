@@ -79,9 +79,9 @@ export default class CombatScene extends Phaser.Scene {
         // sonidos
         this.music = this.sound.add(this.musicaActual(), { volume: 0.05 , loop: true });
         this.selectSound = this.sound.add('selectSound', { volume: 0.5 });
-        this.gachaSound = this.sound.add('gachabeep', { volume: 0.2 });
+        this.gachaSound = this.sound.add('gachabeep', { volume: 0.1 });
         this.gachaWhomp = this.sound.add('gachawoop', { volume: 0.2 });
-        this.gachaPop = this.sound.add('gachapop', { volume: 0.5 });
+        this.gachaPop = this.sound.add('gachapop', { volume: 0.2 });
 
         this.music.play();
 

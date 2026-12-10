@@ -24,6 +24,8 @@ export default class CopyQTE extends Phaser.Scene{
         //sonido
         this.clockSound = this.sound.add('clock', { volume: 0.5 });
         this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+        this.good = this.sound.add('tick', { volume: 0.3 });
+        this.wrong = this.sound.add('wrong', { volume: 0.1 });
 
         this.clockSound.play();
 
@@ -62,6 +64,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 0) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -74,6 +77,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 1) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -86,6 +90,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 2) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -98,6 +103,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 3) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -114,6 +120,7 @@ export default class CopyQTE extends Phaser.Scene{
     {
         for(let i = 0; i < this.nFlechas; i++) {this.greenBox[i].setVisible(false);}
 
+        this.wrong.play();
         this.step = 0;
     }
 

@@ -42,6 +42,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
         //sonido
         this.clockSound = this.sound.add('clock', { volume: 0.5 });
         this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+        this.click = this.sound.add('tick', { volume: 0.3 });
 
         this.clockSound.play();
 
@@ -384,6 +385,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
             numero <= this.huecos.length
         ) {
 
+            this.click.play();
             this.huecoSeleccionado = numero;
             this.actualizarTablero();
 
@@ -400,6 +402,7 @@ export default class AuraCarcassonealQTE extends Phaser.Scene {
 
             if (tecla === pieza.letra) {
 
+                this.click.play();
                 this.colocarPieza(
                     this.huecoSeleccionado, tecla
                 );
