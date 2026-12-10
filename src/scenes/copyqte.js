@@ -20,11 +20,12 @@ export default class CopyQTE extends Phaser.Scene{
         this.cursor = this.input.keyboard.createCursorKeys();
         this.terminado = false;
         this.calidad = 'fallo';
-        this.tiempo = 5000;
-
+        this.nFlechas = this.selectDificultad(this.dificultad);
         //sonido
         this.clockSound = this.sound.add('clock', { volume: 0.5 });
         this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+        this.good = this.sound.add('tick', { volume: 0.3 });
+        this.wrong = this.sound.add('wrong', { volume: 0.1 });
 
         this.clockSound.play();
 
@@ -66,6 +67,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 0) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -78,6 +80,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 1) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -90,6 +93,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 2) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -102,6 +106,7 @@ export default class CopyQTE extends Phaser.Scene{
             if (this.direccion[this.step] == 3) {
                 this.greenBox[this.step].setVisible(true);
                 this.step++;
+                this.good.play();
             }
             else {
                 this.reiniciar();
@@ -118,6 +123,7 @@ export default class CopyQTE extends Phaser.Scene{
     {
         for(let i = 0; i < this.nFlechas; i++) {this.greenBox[i].setVisible(false);}
 
+        this.wrong.play();
         this.step = 0;
     }
 
@@ -150,16 +156,21 @@ export default class CopyQTE extends Phaser.Scene{
 
         //Flechas
         this.x = 656 / (this.nFlechas + 1);
+
+        // ajustamos el tamaño al espacio disponible
+        let tamCaja = Math.min(90, this.x - 10);
+        let tamFlecha = tamCaja * 2 / 3;
+        
         for(let i = 0; i < this.nFlechas; i++)
         {
             this.greenBox[i] = this.physics.add.image(this.x * (i + 1), 188, 'green');
             this.greenBox[i].body.setAllowGravity(false);
-            this.greenBox[i].setDisplaySize(90, 90);
+            this.greenBox[i].setDisplaySize(tamCaja, tamCaja);
             this.greenBox[i].setVisible(false);
 
             this.arrow[i] = this.physics.add.image(this.x * (i + 1), 188, 'arrow');
             this.arrow[i].body.setAllowGravity(false);
-            this.arrow[i].setDisplaySize(60, 30);
+            this.arrow[i].setDisplaySize(tamFlecha, tamFlecha / 2);
 
             this.direccion[i] = this.aleatorio(this.arrow[i]);
         }
@@ -170,19 +181,20 @@ export default class CopyQTE extends Phaser.Scene{
 
     selectDificultad(dificultad)
     {
-        this.numFlechas = 4;
-        if(dificultad === 'facil')
+        this.numFlechas = 5;
+        this.tiempo = 5000;
+
+        if (dificultad === 'media')
         {
-            this.numFlechas = 3;
-        } 
-        else if(dificultad === 'media')
-        {
-            this.numFlechas = 4;
+            this.numFlechas = 6;
+            this.tiempo = 4000;
         }
-        else if(dificultad === 'dificil')
+        else if (dificultad === 'dificil')
         {
-            this.numFlechas = 5;
+            this.numFlechas = 8;
+            this.tiempo = 4000;
         }
+
         return this.numFlechas;
     }
 

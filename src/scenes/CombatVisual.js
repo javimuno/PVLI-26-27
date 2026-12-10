@@ -13,6 +13,12 @@ export default class CombatVisual {
             hielo: 'icon_ice',
             veneno: 'icon_venom'
         };
+
+        this.nombresAtaque = {
+            Mirada: 'Mirada dominante',
+            Pose: 'Pose imposible',
+            Aura: 'Aura Carcasson'
+        };
     }
 
     cargarRecursos() {
@@ -414,7 +420,7 @@ export default class CombatVisual {
             this.iconoMarca.setTexture('cv_' + this.iconosElemento[marca]).setDisplaySize(15, 15);
         }
         let veneno = '';
-        if (c.venenoPendiente && c.resultado === null) veneno = '-4 próx.';
+        if (c.venenoPendiente && c.resultado === null) veneno = '-7 próx.';
         else if (c.danioVenenoTurno > 0) veneno = '-' + c.danioVenenoTurno + ' Aura';
         e.textoVeneno.setText(veneno);
         this.iconoVeneno.setVisible(veneno !== '');
@@ -504,7 +510,8 @@ export default class CombatVisual {
         let coloresElemento = { fuego: '#a83d21', hielo: '#175b87', veneno: '#6f328f' };
         for (let i = 0; i < e.botonesAtaque.length; i++) {
             let ataque = c.ataquesJugador[i];
-            e.botonesAtaque[i].setText(ataque.familia);
+            let nombreMostrado = this.nombresAtaque[ataque.familia] ?? ataque.familia;
+            e.botonesAtaque[i].setText(nombreMostrado);
             e.textosDanio[i].setText('Daño base: ' + ataque.danioBase);
             let dificultad = ataque.dificultad;
             let color = coloresDificultad[dificultad];

@@ -36,119 +36,782 @@
 
   <main>
     <section class="portada" id="inicio">
-      <p class="etiqueta">PROYECTO ACADÉMICO · PVLI 2026–2027</p>
+
+      <p class="etiqueta">
+        PROYECTO ACADÉMICO · PVLI 2026–2027
+      </p>
 
       <h1>PROYECTO AURA</h1>
 
       <h2>Un juego de <em>The Lasts of Class</em></h2>
 
       <p class="frase">
-       <em>"Para acabar con la fiebre del aura,<br>
-        tendrás que jugar a su juego."</em> 
+        <em>
+          "Para acabar con la fiebre del aura,
+          tendrás que jugar a su juego."
+        </em>
       </p>
+
+      <div class="portada-acciones">
+        <a class="guia-boton" href="#controles">
+          Cómo jugar
+        </a>
+      </div>
+
     </section>
 
-    <section class="presentacion" id="juego">
+    <section id="juego">
+
       <figure class="imagen-juego">
         <div id="juego-phaser"></div>
       </figure>
 
       <div class="descripcion">
+
         <p class="etiqueta">EL JUEGO</p>
 
         <h4><em>Una batalla por el aura</em></h4>
 
         <p>
-          Proyecto Aura es un juego RPG por turnos ambientado en la Plaza
-          del Mewing, donde distintos personajes compiten para demostrar quién
-          domina realmente el aura.
+          Proyecto Aura es un juego RPG por turnos ambientado
+          en la Plaza del Mewing, donde distintos personajes
+          compiten para demostrar quién domina realmente el aura.
         </p>
 
         <p>
-          El jugador controla a Paquito, nuestro avatar en esta lucha contra 
-          la fiebre del aura, quien deberá enfrentarse a varios rivales para llegar a coronarse
-          como líder indiscutible de esta nueva tendencia y desmantelarlo desde dentro.
+          El jugador controla a Paquito, nuestro avatar en esta
+          lucha contra la fiebre del aura, quien deberá enfrentarse
+          a varios rivales para coronarse como líder indiscutible
+          de esta nueva tendencia y desmantelarla desde dentro.
         </p>
 
-        <p>Para hacerlo deberá hacer un uso estratégico y demencial de sus nuevos adquiridos poderes
-          los cuales pondrán a prueba sus reflejos, su destreza y su comprensión de los estados elementales
-          dependiendo de ello su reputación y el destino de esta descarriada juventud.
-        
+        <p>
+          Para conseguirlo deberá dominar sus nuevos poderes,
+          poniendo a prueba sus reflejos, su destreza y su
+          comprensión de los estados elementales.
+          De ello dependerá su reputación y el destino
+          de esta descarriada juventud.
         </p>
+
       </div>
 
     </section>
 
-    <section class="presentacion" id="controles">
-  <h2>Cómo probar la demo</h2>
+    
+<section class="presentacion guia" id="controles">
 
-  <p>En el MAPA, utiliza las flechas para moverte hasta los accesos, el izquierdo te lleva por los distintos QTE hasta el combate,
-    mientras que el segundo te lleva al combate directamente.
+  <p class="etiqueta">MANUAL DEL JUGADOR</p>
+  <h2>Domina tu aura</h2>
+
+  <p class="guia-intro">
+    La Plaza del Mewing no se conquista únicamente con fuerza.
+    Domina tus reflejos, anticipa a tus rivales y aprovecha cada
+    oportunidad para convertirte en el auténtico maestro del aura.
   </p>
-  <p>En la BARRA, pulsa Espacio para detener el indicador sobre la marca de color amarillo para hacerlo perfecto, en la zona azul claro 
-    para hacerlo bien y en la zona azul oscuro se considera un fallo. Todo ello antes de que acabe el tiempo disponible.
-  </p>
-  <p>En el DISCORDANTE, haz clic en la opción distinta para acertar en el tiempo dado, sino habrás fallado.</p>
-  <p>En la SECUENCIA, pulsa las flechas indicadas de izquierda a derecha. Si aciertas todas se considerará perfecto, si haces al menos el 50% correctamente
-    se considerará bien y con menos de ese 50% será considerado fallo. Todo ello antes de que acbae el tiempo disponible.
-  </p>
-  <h3>Combate</h3>
 
-<p>
-  El objetivo es reducir el Aura del enemigo a cero antes de perder la tuya.
-  Cada carta muestra su familia, dificultad, daño base y elemento.
-  Tras atacar el jugador, el enemigo responde según la intención anunciada.
-</p>
+  <nav class="guia-nav">
+    <a href="#primeros-pasos">Primeros pasos</a>
+    <a href="#campo-batalla">Combate</a>
+    <a href="#ataques">Ataques</a>
+    <a href="#elementos">Elementos</a>
+    <a href="#defensa">Protección</a>
+    <a href="#favor">Favor del público</a>
+    <a href="#gashapon">Gashapon</a>
+    <a href="#rivales">Rivales</a>
+  </nav>
 
-<p>
-  En esta demo, los QTE del combate están simulados. Pulsa el selector
-  «QTE simulado» para alternar entre aleatorio, perfecto, bien y fallo.
-  Perfecto aplica todo el daño base, bien aplica la mitad y fallo no causa daño.
-  En modo aleatorio, la dificultad influye en las probabilidades del resultado.
-</p>
+  <!-- primeros pasos -->
 
-<h3>Marcas y estados</h3>
+  <div class="guia-bloque" id="primeros-pasos">
 
-<p>
-  Un ataque perfecto coloca una marca de su elemento en el enemigo.
-  Si tu siguiente acción es otro ataque perfecto del mismo elemento,
-  consumes la marca y activas su efecto:
-</p>
+    <p class="etiqueta">01 · EL COMIENZO</p>
+    <h3>Bienvenido a la Plaza del Mewing</h3>
 
-<ul>
-  <li><strong>Fuego:</strong> el segundo ataque causa un 50 % más de daño.</li>
-  <li><strong>Hielo:</strong> el enemigo pierde su próxima acción.</li>
-  <li><strong>Veneno:</strong> causa 4 de daño adicional inmediatamente
-      y otros 4 al comenzar tu siguiente turno.</li>
-</ul>
+    <div class="guia-doble">
 
-<p>
-  Un perfecto de otro elemento cambia la marca. Un bien, un fallo
-  o usar protección la elimina.
-</p>
+      <figure class="guia-captura">
+        <img src="assets/guia/mapa.png"
+             alt="Minimapa de la Plaza del Mewing"
+             loading="lazy">
+        <figcaption>Explora la plaza y desafía a tus rivales.</figcaption>
+      </figure>
 
-<h3>Protección e intención enemiga</h3>
+      <div>
+        <p>
+          Controlas a Paquito, quien deberá superar tres
+          enfrentamientos para acabar con la fiebre del aura.
+        </p>
 
-<p>
-  Dos perfectos ofensivos consecutivos cargan la protección.
-  Usarla consume tu turno y esa carga. Si aciertas la defensa,
-  bloquearás el próximo ataque enemigo que cause daño.
-  Puedes probar su resultado pulsando «Defensa simulada».
-</p>
+        <p>
+          Pulsa el botón de inicio del menú principal y utiliza
+          las flechas del teclado para desplazarte por el mapa.
+          Acércate a un rival para comenzar el combate.
+        </p>
 
-<p>
-  La protección solo puede utilizarse cuando la intención anunciada
-  es un ataque con daño,
-</p>
+        <div class="guia-teclas">
+          <kbd>↑</kbd>
+          <kbd>←</kbd>
+          <kbd>↓</kbd>
+          <kbd>→</kbd>
+        </div>
 
-<p>
-  El enemigo alterna dos ataques con su especial «Sobrepensar»,
-  que aumenta temporalmente la dificultad de una carta sin aumentar
-  su daño base. Prioriza una carta que pueda combinar con la marca
-  del enemigo; si no la hay, elige otra mejorable al azar.
-  No puedes usar protección contra este especial.
-</p>
+        <p>
+          Cada victoria desbloquea el acceso al siguiente
+          enfrentamiento. Si pierdes, tendrás que comenzar
+          de nuevo el recorrido.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- funcionamiento del combate -->
+
+  <div class="guia-bloque" id="campo-batalla">
+
+    <p class="etiqueta">02 · EL CAMPO DE BATALLA</p>
+    <h3>Conoce tu entorno</h3>
+
+    <p>
+      El combate se desarrolla por turnos. Tu objetivo es reducir
+      el Aura del enemigo a cero antes de perder la tuya.
+    </p>
+
+    <figure class="guia-captura">
+      <img src="assets/guia/combate.png"
+           alt="Interfaz completa de un combate de AURA"
+           loading="lazy">
+      <figcaption>
+        Toda la información necesaria para decidir tu siguiente acción.
+      </figcaption>
+    </figure>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta">
+        <h4>Aura</h4>
+        <p>
+          Las barras superiores muestran la resistencia restante
+          de Paquito y de su rival. Si tu Aura llega a cero, pierdes.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Intención enemiga</h4>
+        <p>
+          Anticipa la próxima acción del enemigo y el daño máximo
+          que podría infligirte.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Cartas de ataque</h4>
+        <p>
+          Cada carta indica su familia, dificultad, daño base
+          y elemento asociado.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Favor del público</h4>
+        <p>
+          El medidor superior indica a quién está favoreciendo
+          el público durante el enfrentamiento.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Registro de combate</h4>
+        <p>
+          Consulta el resultado de las últimas acciones y el
+          desglose del daño, los efectos y las bonificaciones.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Gashapon</h4>
+        <p>
+          El panel lateral izquierdo te permite conocer cuándo
+          se acerca una nueva oportunidad de bonificación.
+        </p>
+      </article>
+
+    </div>
+
+    <p class="guia-consejo">
+      <strong>Consejo:</strong> no elijas siempre el ataque con mayor
+      daño base. Ten en cuenta su dificultad, el elemento y la
+      siguiente acción de tu rival.
+    </p>
+
+  </div>
+
+  <!-- ataques y qte -->
+
+  <div class="guia-bloque" id="ataques">
+
+    <p class="etiqueta">03 · TUS HABILIDADES</p>
+    <h3>Tres formas de demostrar tu aura</h3>
+
+    <p>
+      Haz clic sobre una carta de ataque para iniciar su minijuego
+      de habilidad, también conocido como QTE. Su resultado
+      determinará la eficacia del ataque.
+    </p>
+
+    <div class="guia-grid guia-tres guia-calidades">
+
+      <article class="guia-tarjeta calidad-perfecto">
+        <h4>Perfecto</h4>
+        <span class="guia-valor">100 %</span>
+        <p>Daño base completo y efecto elemental.</p>
+      </article>
+
+      <article class="guia-tarjeta calidad-bien">
+        <h4>Bien</h4>
+        <span class="guia-valor">50 %</span>
+        <p>La mitad del daño base, redondeada al entero más cercano.</p>
+      </article>
+
+      <article class="guia-tarjeta calidad-fallo">
+        <h4>Fallo</h4>
+        <span class="guia-valor">0 %</span>
+        <p>El ataque no inflige daño.</p>
+      </article>
+
+    </div>
+
+    <p class="guia-consejo">
+      <strong>Importante:</strong> Pose imposible es una
+      habilidad de todo o nada: únicamente puede
+      obtenerse un perfecto o un fallo.
+    </p>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta guia-ataque">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_mirada.png"
+             alt="">
+
+        <h4>Mirada dominante</h4>
+        <p class="guia-subtitulo">Precisión y reflejos</p>
+
+        <img class="guia-imagen"
+             src="assets/guia/mirada.png"
+             alt="Minijuego de precisión con una barra móvil"
+             loading="lazy">
+
+        <div class="guia-teclas">
+          <kbd>ESPACIO</kbd>
+        </div>
+
+        <p>
+          Detén el indicador móvil dentro de la zona correcta
+          antes de que transcurran cinco segundos.
+        </p>
+
+        <p>
+          Amarillo: perfecto.<br>
+          Azul claro: bien.<br>
+          Fuera de la zona válida: fallo.
+        </p>
+
+        <p>
+          Cuanto mayor sea la dificultad, más rápido se moverá
+          el indicador y menor será la zona de acierto.
+        </p>
+
+      </article>
+
+      <article class="guia-tarjeta guia-ataque">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_pose.png"
+             alt="">
+
+        <h4>Pose imposible</h4>
+        <p class="guia-subtitulo">Coordinación y velocidad</p>
+
+        <img class="guia-imagen"
+             src="assets/guia/pose.png"
+             alt="Secuencia de flechas de Pose imposible"
+             loading="lazy">
+
+        <div class="guia-teclas">
+          <kbd>↑</kbd>
+          <kbd>←</kbd>
+          <kbd>↓</kbd>
+          <kbd>→</kbd>
+        </div>
+
+        <p>
+          Reproduce la secuencia de flechas de izquierda a derecha.
+          Si te equivocas, tendrás que comenzar la secuencia
+          desde el principio.
+        </p>
+
+        <p>
+          Pose imposible es un ataque de todo o nada.
+          Completar la secuencia a tiempo produce un perfecto.
+          Agotar el tiempo produce un fallo.
+          No admite resultados intermedios.
+        </p>
+
+        <div class="guia-datos">
+          <span>Fácil</span><strong>5 flechas · 5 s</strong>
+          <span>Media</span><strong>6 flechas · 4 s</strong>
+          <span>Difícil</span><strong>8 flechas · 3 s</strong>
+        </div>
+
+      </article>
+
+      <article class="guia-tarjeta guia-ataque">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_aura.png"
+             alt="">
+
+        <h4>Aura Carcassoneal</h4>
+        <p class="guia-subtitulo">Observación y asociación</p>
+
+        <img class="guia-imagen"
+             src="assets/guia/aura.png"
+             alt="Puzle hexagonal de Aura Carcassoneal"
+             loading="lazy">
+
+        <div class="guia-teclas">
+          <kbd>1</kbd>
+          <span>+</span>
+          <kbd>A</kbd>
+          <kbd>ENTER</kbd>
+        </div>
+
+        <p>
+          Completa el mosaico asociando cada hueco numerado
+          con su pieza correspondiente.
+        </p>
+
+        <p>
+          Pulsa primero el número del hueco y después la letra
+          de la pieza. Confirma con Enter o espera a que termine
+          el tiempo.
+        </p>
+
+        <p>
+          Todos los huecos correctos: perfecto.
+          Al menos la mitad: bien.
+          Menos de la mitad: fallo.
+        </p>
+
+        <div class="guia-datos">
+          <span>Fácil</span><strong>3 huecos</strong>
+          <span>Media</span><strong>4 huecos</strong>
+          <span>Difícil</span><strong>6 huecos</strong>
+          <span>Tiempo</span><strong>15 segundos</strong>
+        </div>
+
+      </article>
+
+    </div>
+
+    <p class="guia-consejo">
+      <strong>Recuerda:</strong> tras utilizar un ataque, su carta
+      se renueva con una nueva variante. Las otras dos se conservan,
+      por lo que puedes reservarlas para futuras combinaciones.
+    </p>
+
+  </div>
+
+  <!-- estados elementales -->
+
+  <div class="guia-bloque" id="elementos">
+
+    <p class="etiqueta">04 · ESTRATEGIA ELEMENTAL</p>
+    <h3>Dos perfectos. Un combo.</h3>
+
+    <p>
+      Cada ataque está asociado a un elemento. Conseguir un
+      perfecto coloca una marca elemental sobre el enemigo.
+      Si tu siguiente ataque también es perfecto y comparte
+      ese elemento, consumes la marca y activas su combo.
+    </p>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta elemento-fuego">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_fire.png"
+             alt="">
+
+        <h4>Fuego</h4>
+        <span class="guia-valor">+75 %</span>
+
+        <p>
+          El segundo ataque perfecto inflige un 75 % de daño
+          adicional.
+        </p>
+
+        <p class="guia-ejemplo">
+          Ejemplo: 20 de daño se convierten en 35,
+          sin contar otras bonificaciones.
+        </p>
+
+      </article>
+
+      <article class="guia-tarjeta elemento-hielo">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_ice.png"
+             alt="">
+
+        <h4>Hielo</h4>
+        <span class="guia-valor">Congelación</span>
+
+        <p>
+          El enemigo pierde su próxima acción, permitiéndote
+          recuperar la iniciativa.
+        </p>
+
+        <p class="guia-ejemplo">
+          Especialmente útil cuando el rival anuncia
+          una acción peligrosa.
+        </p>
+
+      </article>
+
+      <article class="guia-tarjeta elemento-veneno">
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_venom.png"
+             alt="">
+
+        <h4>Veneno</h4>
+        <span class="guia-valor">7 + 7</span>
+
+        <p>
+          Inflige 7 puntos de daño adicional al activarse y
+          otros 7 al comienzo de tu siguiente turno.
+        </p>
+
+        <p class="guia-ejemplo">
+          Hasta 14 puntos de daño adicional
+          repartidos entre dos momentos del combate.
+        </p>
+
+      </article>
+
+    </div>
+
+    <p class="guia-consejo">
+      Un perfecto de otro elemento sustituye la marca anterior.
+      Un bien, un fallo o utilizar la protección elimina la marca.
+    </p>
+
+  </div>
+
+  <!-- defensa -->
+
+  <div class="guia-bloque" id="defensa">
+
+    <p class="etiqueta">05 · SOBREVIVE AL SIGUIENTE GOLPE</p>
+    <h3>Improvisación protectora</h3>
+
+    <div class="guia-doble">
+
+      <figure class="guia-captura">
+        <img src="assets/guia/proteccion.png"
+             alt="Minijuego de identificar la opción discordante"
+             loading="lazy">
+        <figcaption>Identifica la opción que no pertenece al grupo.</figcaption>
+      </figure>
+
+      <div>
+
+        <img class="guia-icono"
+             src="assets/combat/icons/icon_defensa.png"
+             alt="">
+
+        <p>
+          Consigue dos perfectos ofensivos consecutivos para
+          cargar tu habilidad defensiva.
+        </p>
+
+        <p>
+          Cuando la intención del enemigo sea un ataque,
+          podrás sacrificar tu turno y utilizar la protección.
+        </p>
+
+        <p>
+          Tendrás cinco segundos para identificar, mediante
+          un clic, la opción que no pertenece al grupo.
+          Si aciertas, bloquearás el próximo ataque enemigo
+          que consiga infligirte daño.
+        </p>
+
+        <p>
+          Utilizar la habilidad consume su carga,
+          independientemente del resultado.
+        </p>
+
+      </div>
+
+    </div>
+
+    <p class="guia-consejo">
+      <strong>Consejo:</strong> reserva la protección para las
+      intenciones más peligrosas. No puedes activarla frente
+      a una habilidad especial que no cause daño directo.
+    </p>
+
+  </div>
+
+  <!-- favor del publico -->
+
+  <div class="guia-bloque" id="favor">
+
+    <p class="etiqueta">06 · LA REPUTACIÓN IMPORTA</p>
+    <h3>Favor del público</h3>
+
+    <p>
+      Los espectadores reaccionan a la actuación de ambos
+      combatientes. Un perfecto acerca el favor hacia quien
+      lo realiza, mientras que un fallo lo desplaza hacia su rival.
+      Un bien no modifica el medidor.
+    </p>
+
+    <div class="guia-favor">
+      <span class="favor-jugador">+2</span>
+      <span class="favor-jugador">+1</span>
+      <span class="favor-neutral">0</span>
+      <span class="favor-enemigo">-1</span>
+      <span class="favor-enemigo">-2</span>
+    </div>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta">
+        <h4>Favor de Paquito</h4>
+        <p>
+          Al alcanzar +2, tus ataques que causen daño
+          reciben un punto adicional.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Neutral</h4>
+        <p>
+          Mientras el medidor no alcance ninguno de sus
+          extremos, no se aplica ninguna bonificación.
+        </p>
+      </article>
+
+      <article class="guia-tarjeta">
+        <h4>Favor del enemigo</h4>
+        <p>
+          Al alcanzar -2, los ataques del rival que causen
+          daño reciben un punto adicional.
+        </p>
+      </article>
+
+    </div>
+
+  </div>
+
+  <!-- gashapon -->
+
+  <div class="guia-bloque" id="gashapon">
+
+    <p class="etiqueta">07 · UNA OPORTUNIDAD INESPERADA</p>
+    <h3>Gashapon</h3>
+
+    <div class="guia-doble">
+
+      <figure class="guia-captura">
+        <img src="assets/guia/gashapon.png"
+             alt="Ventana de bonificación de Gashapon"
+             loading="lazy">
+        <figcaption>Reacciona rápidamente para conseguir el premio.</figcaption>
+      </figure>
+
+      <div>
+
+        <p>
+          Cada dos o tres turnos aparece una oportunidad de
+          obtener una bonificación aleatoria antes de atacar.
+        </p>
+
+        <p>
+          Dispones de dos segundos para pulsar la tecla
+          que aparece indicada en pantalla.
+        </p>
+
+        <div class="guia-teclas">
+          <kbd>A</kbd>
+          <kbd>S</kbd>
+          <kbd>D</kbd>
+          <kbd>F</kbd>
+        </div>
+
+        <p>
+          Solo debes pulsar la tecla solicitada. Si se agota
+          el tiempo, perderás la oportunidad de obtener
+          el premio, pero conservarás tu turno de ataque.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta">
+
+        <img class="guia-icono"
+             src="assets/gashapon/icon_recuperacion.png"
+             alt="">
+
+        <h4>Recuperación</h4>
+        <span class="guia-valor">+2 Aura</span>
+        <p>Recupera hasta dos puntos de tu resistencia.</p>
+
+      </article>
+
+      <article class="guia-tarjeta">
+
+        <img class="guia-icono"
+             src="assets/gashapon/icon_impulso.png"
+             alt="">
+
+        <h4>Impulso</h4>
+        <span class="guia-valor">+2 daño</span>
+        <p>Potencia tu siguiente ataque si consigue infligir daño.</p>
+
+      </article>
+
+      <article class="guia-tarjeta">
+
+        <img class="guia-icono"
+             src="assets/gashapon/icon_proteccion.png"
+             alt="">
+
+        <h4>Protección</h4>
+        <span class="guia-valor">-2 daño</span>
+        <p>Reduce hasta dos puntos del próximo ataque rival.</p>
+
+      </article>
+
+    </div>
+
+  </div>
+
+  <!-- enemigos -->
+
+  <div class="guia-bloque" id="rivales">
+
+    <p class="etiqueta">08 · EL DESAFÍO FINAL</p>
+    <h3>Conoce a tus rivales</h3>
+
+    <p>
+      Cada rival posee una habilidad especial. A medida que
+      avanzas, los enemigos son más resistentes y competentes.
+      Aprender a interpretar sus intenciones será fundamental.
+    </p>
+
+    <div class="guia-grid guia-tres">
+
+      <article class="guia-tarjeta rival-anne">
+
+        <img class="guia-retrato"
+             src="assets/combat/characters/anne_portrait.png"
+             alt="Retrato de Anne Siedad">
+
+        <p class="guia-subtitulo">Primer enfrentamiento</p>
+        <h4>Anne Siedad</h4>
+        <span class="guia-valor">100 Aura</span>
+
+        <h5>Sobrepensar</h5>
+
+        <p>
+          Aumenta temporalmente la dificultad de uno de tus
+          ataques sin incrementar su daño base.
+          Puede priorizar una carta que te permita completar
+          un combo elemental.
+        </p>
+
+      </article>
+
+      <article class="guia-tarjeta rival-triss">
+
+        <img class="guia-retrato"
+             src="assets/combat/characters/tristeza_portrait.png"
+             alt="Retrato de Triss Teza">
+
+        <p class="guia-subtitulo">Segundo enfrentamiento</p>
+        <h4>Triss Teza</h4>
+        <span class="guia-valor">115 Aura</span>
+
+        <h5>Romperritmo</h5>
+
+        <p>
+          Puede eliminar la marca elemental que hayas colocado
+          sobre ella, dificultando la preparación de tus combos.
+        </p>
+
+      </article>
+
+      <article class="guia-tarjeta rival-adri">
+
+        <img class="guia-retrato"
+             src="assets/combat/characters/boss_portrait.png"
+             alt="Retrato de Adri Nalina">
+
+        <p class="guia-subtitulo">Enfrentamiento final</p>
+        <h4>Adri Nalina</h4>
+        <span class="guia-valor">130 Aura</span>
+
+        <h5>Aura arrolladora</h5>
+
+        <p>
+          Acumula energía para añadir 10 puntos de daño a su
+          siguiente ataque efectivo. La bonificación permanece
+          si falla o si consigues bloquear por completo el daño.
+        </p>
+
+      </article>
+
+    </div>
+
+  </div>
+
+  <!-- cierre de la guia -->
+
+  <div class="guia-cierre">
+
+    <img class="guia-retrato"
+         src="assets/combat/characters/paquito_portrait.png"
+         alt="Retrato de Paquito">
+
+    <p class="etiqueta">ES TU MOMENTO</p>
+
+    <h3>¿Tienes el aura necesaria?</h3>
+
+    <p>
+      Domina tus ataques, aprovecha los elementos,
+      protege tu aura y demuestra de qué estás hecho.
+    </p>
+
+    <a class="guia-boton" href="#juego-phaser">Volver al juego</a>
+
+  </div>
+
 </section>
+
+
+   
 
     <section class="equipo" id="equipo">
       <p class="etiqueta">AUTORES Y CRÉDITOS</p>

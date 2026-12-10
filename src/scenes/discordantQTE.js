@@ -20,6 +20,7 @@ export default class DiscordantQte extends Phaser.Scene {
         //sonido
         this.clockSound = this.sound.add('clock', { volume: 0.5 });
         this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+        this.click = this.sound.add('tick', { volume: 0.3 });
 
         this.clockSound.play();
 
@@ -57,6 +58,7 @@ export default class DiscordantQte extends Phaser.Scene {
             this.option[i] = new QTECards(this, this.nextCard, 200, 'dCards'); //QTECard 1
             this.option[i].on('pointerdown', pointer => {
                 if (!this.fin) {
+                    this.click.play();
                     if (correcto == i) this.acierto = 1;
                     else this.acierto = 2;
                 }

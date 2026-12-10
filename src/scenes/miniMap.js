@@ -67,7 +67,8 @@ export default class MiniMap extends Phaser.Scene{
         });
 
         //jefe final
-        this.levelPad3 = new LevelPad(this, 520, 300, 'levelPadColor');
+        this.levelPad3 = new LevelPad(this, 520, 300, 'enemymapchar');
+        this.levelPad3.play('bossIdle', true);
 
         this.physics.add.collider(this.playerCube, this.levelPad3, (PlayerMap, LevelPad) =>{
             this.endScene();
