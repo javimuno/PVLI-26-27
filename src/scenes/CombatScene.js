@@ -494,6 +494,9 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     reiniciarCombate() {
+        if (this.combate.resultado !== null) {
+            return;
+        }
 
         if (this.combatDebug.estaAbierto()) {
             return;
@@ -659,24 +662,25 @@ export default class CombatScene extends Phaser.Scene {
 
     finEscena() {
 
-    // evitamos programar varias transiciones
-    if (this.finProgramado) {
-        return;
-    }
+        // evitamos programar varias transiciones
+        if (this.finProgramado) {
+            return;
+        }
 
-    this.finProgramado = true;
+        this.finProgramado = true;
 
-    // animamos al personaje derrotado
-    if (this.combate.resultado === 'victoria') {
-        this.visual.animarDerrota('enemigo');
-    }
-    else {
-        this.visual.animarDerrota('jugador');
-    }
+        // animamos al personaje derrotado
+        if (this.combate.resultado === 'victoria') {
+            this.visual.animarDerrota('enemigo');
+        }
+        else {
+            this.visual.animarDerrota('jugador');
+        }
 
-    this.time.delayedCall(1000, () => {
-        this.volverAlMenu();
-    });
-}
+        // esperamos a que termine la animacion
+        this.time.delayedCall(700, () => {
+            this.visual.mostrarResultadoCombate();
+        });
+    }
 
 }

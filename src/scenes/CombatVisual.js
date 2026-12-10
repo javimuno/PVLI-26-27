@@ -321,12 +321,7 @@ export default class CombatVisual {
         e.crearTexto(678, 427, 'Consume el turno', 10, '#584536');
 
         // botones inferiores
-        this.fondoMenu = this.imagen('button_panel', 16, 449, 137, 20)
-            .setInteractive({ useHandCursor: true }).setVisible(false);
-        this.fondoMenu.on('pointerdown', e.volverAlMenu, e);
-        e.botonMenu = e.crearTexto(84.5, 459, 'Volver al menú', 12).setOrigin(0.5);
-        e.botonMenu.setInteractive({ useHandCursor: true });
-        e.botonMenu.on('pointerdown', e.volverAlMenu, e);
+        
         let fondoReinicio = this.imagen('button_panel', 691, 449, 113, 20)
             .setInteractive({ useHandCursor: true });
         fondoReinicio.on('pointerdown', e.reiniciarCombate, e);
@@ -434,7 +429,6 @@ export default class CombatVisual {
             this.iconosCartas[i].setTexture('cv_' + this.iconosElemento[elemento]).setDisplaySize(14, 14);
         }
         e.fondoProteccion.setAlpha(disponible && e.combate.puedeUsarProteccion() ? 1 : 0.86);
-        this.fondoMenu.setVisible(e.combate.resultado !== null);
     }
     actualizarPantalla() {
         let e = this.escena;
@@ -530,10 +524,7 @@ export default class CombatVisual {
         if (c.resultado === 'victoria') e.textoTurno.setText('VICTORIA');
         else if (c.resultado === 'derrota') e.textoTurno.setText('DERROTA');
         else e.textoTurno.setText(c.turno === 'jugador' ? 'TU TURNO' : 'TURNO ENEMIGO');
-        e.botonMenu.setVisible(c.resultado !== null);
-        e.botonMenu.setText(
-        c.resultado === 'victoria' && e.nivel === 2? 'Volver al menú': 'Volver al mapa');
-
+       
         // mantenemos el mismo momento de activacion de gashapon
         if (c.resultado === null && c.turno === 'jugador' && c.bonusGashapon !== null) {
             e.mostrarGashapon();
@@ -542,5 +533,211 @@ export default class CombatVisual {
         let disponible = c.resultado === null && c.turno === 'jugador' &&
             !e.gashaponActivo && !e.resultadoGashaponActivo;
         this.actualizarCartas(disponible);
+    }
+    // mostramos el resultado del enfrentamiento
+    mostrarResultadoCombate() {
+
+        let e = this.escena;
+
+        let victoria = e.combate.resultado === 'victoria';
+        let victoriaFinal = victoria && e.nivel === 2;
+
+        let color = victoria ? 0xd5b77c : 0xb97676;
+        let colorTexto = victoria ? '#f0cf87' : '#e59b94';
+
+        let cabecera = 'PLAZA DEL MEWING';
+        let titulo = '¡VICTORIA!';
+        let subtitulo = 'Has derrotado a ' + e.nombreEnemigo();
+        let mensaje = '';
+        let textoBoton = 'Continuar';
+        let retrato = 'anne_portrait';
+
+        // seleccionamos los textos segun el enfrentamiento
+        if (e.nivel === 0) {
+
+            mensaje = 'Has superado tu ansiedad.\n' +
+                'Tu aura sigue creciendo.';
+        }
+        else if (e.nivel === 1) {
+
+            retrato = 'tristeza_portrait';
+
+            mensaje = 'Has superado tu tristeza.\n' +
+                'Solo queda un último desafío.';
+        }
+
+        // final de la partida
+        if (victoriaFinal) {
+
+            cabecera = 'THE LASTS OF CLASS · AURA';
+            titulo = '¡AURA DOMINADA!';
+            subtitulo = 'Has conquistado la Plaza del Mewing';
+
+            mensaje = 'La verdadera aura nace de dominar\n' +
+                'tus propias emociones.';
+
+            retrato = 'paquito_portrait';
+            textoBoton = 'Volver al menú';
+        }
+
+        // derrota del jugador
+        if (!victoria) {
+
+            titulo = 'DERROTA';
+            subtitulo = 'Tu aura se ha agotado';
+
+            mensaje = 'Hasta la mejor pose tiene sus malos momentos.\n' +
+                'Levántate y vuelve a intentarlo.';
+
+            retrato = 'paquito_portrait';
+            textoBoton = 'Volver a intentarlo';
+        }
+
+        // oscurecemos el combate
+        let fondo = e.add.rectangle(
+            410, 235, 820, 470, 0x080c15, 0.85
+        ).setDepth(1999).setInteractive();
+
+        // agrupamos los elementos del panel
+        let panel = e.add.container(410, 235)
+            .setDepth(2000);
+
+        let marco = e.add.rectangle(
+            0, 0, 460, 350, 0x101622
+        ).setStrokeStyle(2, color);
+
+        let interior = e.add.rectangle(
+            0, 0, 446, 336, 0x232b3c
+        ).setStrokeStyle(1, color, 0.35);
+
+        panel.add([marco, interior]);
+
+        // cabecera
+        panel.add(
+            e.crearTexto(0, -148, cabecera, 11, colorTexto, true)
+                .setOrigin(0.5)
+        );
+
+        // retrato y marco
+        let imagenRetrato = e.add.image(
+            0, -95, 'cv_' + retrato
+        ).setDisplaySize(64, 64);
+
+        let marcoRetrato = e.add.image(
+            0, -95, 'cv_portrait_frame'
+        ).setDisplaySize(70, 70);
+
+        panel.add([imagenRetrato, marcoRetrato]);
+
+        // titulo principal
+        panel.add(
+            e.crearTexto(0, -43, titulo, 30, colorTexto, true)
+                .setOrigin(0.5)
+        );
+
+        panel.add(
+            e.crearTexto(0, -12, subtitulo, 16, '#f4e7cd', true)
+                .setOrigin(0.5)
+        );
+
+        // separador
+        panel.add(
+            e.add.rectangle(0, 7, 330, 1, color, 0.6)
+        );
+
+        // mensaje del resultado
+        panel.add(
+            e.crearTexto(0, 32, mensaje, 14, '#c6cad4')
+                .setOrigin(0.5)
+                .setAlign('center')
+        );
+
+        // progreso de la partida
+        if (victoria) {
+
+            for (let i = 0; i < 3; i++) {
+
+                let completado = i <= e.nivel;
+                let colorMarca = completado ? color : 0x495163;
+
+                panel.add(
+                    e.add.rectangle(
+                        -36 + i * 36, 67, 28, 5, colorMarca
+                    )
+                );
+            }
+
+            if (victoriaFinal) {
+
+                panel.add(
+                    e.crearTexto(
+                        0, 91, '¡Gracias por jugar!',
+                        18, colorTexto, true
+                    ).setOrigin(0.5)
+                );
+
+                panel.add(
+                    e.crearTexto(
+                        0, 112, 'Javier · Izan · Cristopher',
+                        11, '#aeb6c5'
+                    ).setOrigin(0.5)
+                );
+            }
+            else {
+
+                panel.add(
+                    e.crearTexto(
+                        0, 91,
+                        'Enfrentamientos superados: ' + (e.nivel + 1) + '/3',
+                        12, '#aeb6c5'
+                    ).setOrigin(0.5)
+                );
+            }
+        }
+        else {
+
+            panel.add(
+                e.crearTexto(
+                    0, 88, 'El recorrido volverá a comenzar.',
+                    12, '#aeb6c5'
+                ).setOrigin(0.5)
+            );
+        }
+
+        // boton de continuacion
+        let boton = e.add.rectangle(
+            0, 143, 190, 32, color
+        ).setStrokeStyle(1, 0xf4e7cd)
+            .setInteractive({ useHandCursor: true });
+
+        let texto = e.crearTexto(
+            0, 143, textoBoton, 14, '#30231d', true
+        ).setOrigin(0.5);
+
+        panel.add([boton, texto]);
+
+        // iluminamos el boton al pasar por encima
+        boton.on('pointerover', () => {
+            boton.setFillStyle(0xf4e7cd);
+        });
+
+        boton.on('pointerout', () => {
+            boton.setFillStyle(color);
+        });
+
+        boton.on('pointerdown', () => {
+            e.volverAlMenu();
+        });
+
+        // animacion de entrada del panel
+        panel.setAlpha(0).setScale(0.95);
+
+        e.tweens.add({
+            targets: panel,
+            alpha: 1,
+            scale: 1,
+            duration: 300,
+            ease: 'Sine.Out'
+        });
     }
 }
