@@ -35,6 +35,7 @@ export default class MainMenu extends Phaser.Scene {
         this.load.audio('phonksito', 'assets/Sonidos/Phonksito.mp3');
         this.load.audio('gachabeep', 'assets/Sonidos/GachaSound.mp3');
         this.load.audio('gachawoop', 'assets/Sonidos/GachaMal.mp3');
+        this.load.audio('gachapop', 'assets/Sonidos/BubbleGacha.mp3');
 
         this.load.text('discordOpt', 'assets/opcionesDiscord.txt');
 
@@ -89,15 +90,22 @@ export default class MainMenu extends Phaser.Scene {
 
         this.anims.create({
             key: 'anneIdle',
-            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 0, end: 2 }),
-            frameRate: 3,
+            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 0, end: 3 }),
+            frameRate: 5,
             repeat: -1
         });
 
         this.anims.create({
             key: 'sadIdle',
-            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 3, end: 8 }),
+            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 4, end: 9 }),
             frameRate: 4,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: 'bossIdle',
+            frames: this.anims.generateFrameNumbers('enemymapchar', { start: 10, end: 13 }),
+            frameRate: 5,
             repeat: -1
         });
     }

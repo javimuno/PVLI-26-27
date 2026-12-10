@@ -81,6 +81,7 @@ export default class CombatScene extends Phaser.Scene {
         this.selectSound = this.sound.add('selectSound', { volume: 0.5 });
         this.gachaSound = this.sound.add('gachabeep', { volume: 0.2 });
         this.gachaWhomp = this.sound.add('gachawoop', { volume: 0.2 });
+        this.gachaPop = this.sound.add('gachapop', { volume: 0.5 });
 
         this.music.play();
 
@@ -139,6 +140,7 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     mostrarGashapon() {
+        this.gachaPop.play();
         if (this.gashaponActivo || this.resultadoGashaponActivo || this.combate.bonusGashapon === null) return;
         this.gashaponActivo = true;
         let teclas = ['A', 'S', 'D', 'F'];
