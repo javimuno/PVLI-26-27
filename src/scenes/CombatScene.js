@@ -82,6 +82,8 @@ export default class CombatScene extends Phaser.Scene {
         this.gachaSound = this.sound.add('gachabeep', { volume: 0.1 });
         this.gachaWhomp = this.sound.add('gachawoop', { volume: 0.2 });
         this.gachaPop = this.sound.add('gachapop', { volume: 0.2 });
+        this.golpe = this.sound.add('golpe', { volume: 0.5 });
+        this.golpe2 = this.sound.add('golpe', { volume: 0.5, detune: 500 });
 
         this.music.play();
 
@@ -117,6 +119,8 @@ export default class CombatScene extends Phaser.Scene {
             this.gachaSound.destroy();
             this.gachaWhomp.destroy();
             this.gachaPop.destroy();
+            this.golpe.destroy();
+            this.golpe2.destroy();
         });
         
         this.actualizarPantalla();
@@ -280,7 +284,7 @@ export default class CombatScene extends Phaser.Scene {
                 }
             }
         );
-        this.music.volume = 0.01;
+        this.music.volume = 0.005;
         this.scene.pause();
         return;
         }
@@ -296,7 +300,7 @@ export default class CombatScene extends Phaser.Scene {
                 }
             }
         );
-        this.music.volume = 0.01;
+        this.music.volume = 0.005;
         this.scene.pause();
         return;
         }
@@ -462,6 +466,8 @@ export default class CombatScene extends Phaser.Scene {
 
         let accion = this.combate.ultimaAccion;
 
+        this.golpe.play();
+
         this.visual.animarAccion(accion);
 
         this.limpiarDesgloseDanio('enemigo');
@@ -608,12 +614,12 @@ export default class CombatScene extends Phaser.Scene {
         this.scene.launch('discord', {
 
             finalizar: (acierto) => {
-
+                this.music.volume = 0.05;
                 this.scene.resume();
                 this.resolverProteccion(acierto);
             }
         });
-
+        this.music.volume = 0.005;
         this.scene.pause();
     }
 
@@ -664,6 +670,8 @@ export default class CombatScene extends Phaser.Scene {
         }
 
         let accion = this.combate.ultimaAccion;
+
+        this.golpe2.play();
 
         this.visual.animarAccion(accion);
 
