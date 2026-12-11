@@ -255,8 +255,21 @@ export default class CombatDebug {
             }
         );
 
+        // cambiamos de rival para probar otros enfrentamientos
+        let cambiar = this.escena.crearTexto(
+            190, 324, 'Siguiente rival', 14, '#ffd166'
+        ).setOrigin(0.5);
+
+        cambiar.setInteractive({ useHandCursor: true });
+
+        cambiar.on('pointerdown', () => {
+            this.cambiarRival();
+        });
+
+        this.panel.add(cambiar);
+
         let cerrar = this.escena.crearTexto(
-            328, 324, 'Cerrar panel', 14, '#ffd166'
+            466, 324, 'Cerrar panel', 14, '#ffd166'
         ).setOrigin(0.5);
 
         cerrar.setInteractive({ useHandCursor: true });
@@ -266,6 +279,23 @@ export default class CombatDebug {
         });
 
         this.panel.add(cerrar);
+    }
+
+    // reiniciamos el combate con el siguiente enemigo
+    cambiarRival() {
+
+        if (!this.puedeUsarse()) {
+            return;
+        }
+
+        let siguienteNivel = (this.escena.nivel + 1) % 3;
+
+        this.cerrarPanel();
+
+        this.escena.scene.restart({
+            nivel: siguienteNivel,
+            progress: this.escena.progress
+        });
     }
 
 
