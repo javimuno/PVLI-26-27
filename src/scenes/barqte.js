@@ -25,6 +25,7 @@ export default class BarQTE extends Phaser.Scene{
         //sonido
         this.clockSound = this.sound.add('clock', { volume: 0.5 });
         this.endSound = this.sound.add('qtefin', { volume: 0.1 });
+        this.wrong = this.sound.add('wrong', { volume: 0.1 });
 
         this.clockSound.play();
 
@@ -35,11 +36,12 @@ export default class BarQTE extends Phaser.Scene{
             this.result = true;
             this.bar.setVelocity(0, 0);
             this.finEvento();
-
         })
 
         //Construye el QTE
-        
+        this.imgEspacio = this.add.image(328, 275, 'espacio');
+        this.imgEspacio.setDisplaySize(400, 67);
+
         this.buildBar(this.selectDificultad(this.dificultad));
 
         //Consrtuye la barra de tiempo
@@ -111,6 +113,8 @@ export default class BarQTE extends Phaser.Scene{
         this.bar.setVelocity(-this.speed, 0);
         this.bar.body.setSize(5,5);
 
+        
+
     }
 
     checkCollision()
@@ -131,6 +135,7 @@ export default class BarQTE extends Phaser.Scene{
 
         //Comprobar colisiones con bad
         else if (this.physics.overlap(this.bar, this.bad)) {
+            this.wrong.play();
             this.calidad = 'fallo';
         }
 
