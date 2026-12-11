@@ -9,7 +9,7 @@ Programación de Videojuegos en Lenguajes Interpretados (PVLI) · Grado en Desar
 
 Proyecto AURA es un RPG de combates por turnos 1 contra 1 en el que Paquito intenta acabar con la moda del Aura Farming derrotando a sus principales representantes. Cada decisión combina estrategia, reflejos y habilidad: elegir un ataque, superar su Quick Time Event (QTE) y aprovechar las oportunidades que surgen durante el combate.
 
-![Interfaz de combate de Proyecto AURA](assets/guia/combate.png)
+![Interfaz de combate de Proyecto AURA](assets/MainMenuBg.png)
 
 ## Equipo de desarrollo
 
