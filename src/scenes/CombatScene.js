@@ -157,9 +157,23 @@ export default class CombatScene extends Phaser.Scene {
     }
 
     mostrarGashapon() {
-        this.gachaPop.play();
-        if (this.gashaponActivo || this.resultadoGashaponActivo || this.combate.bonusGashapon === null) return;
+
+        if (this.gashaponActivo || this.resultadoGashaponActivo ||
+            this.combate.bonusGashapon === null) return;
+
+        // bloqueamos las acciones mientras esperamos al gashapon
         this.gashaponActivo = true;
+
+        // dejamos tiempo para ver el resultado del enemigo
+        this.time.delayedCall(1500, () => {
+            this.abrirGashapon();
+        });
+    }
+
+    abrirGashapon() {
+
+        this.gachaPop.play();
+
         let teclas = ['A', 'S', 'D', 'F'];
         this.teclaGashapon = teclas[Phaser.Math.Between(0, teclas.length - 1)];
         let bonus = this.combate.bonusGashapon;
@@ -689,7 +703,7 @@ export default class CombatScene extends Phaser.Scene {
             this.combate.turno === 'enemigo'
         ) {
             this.time.delayedCall(
-                800, this.accionEnemigo, [], this
+                1500, this.accionEnemigo, [], this
             );
         }
     }
