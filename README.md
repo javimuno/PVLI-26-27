@@ -20,6 +20,34 @@ Proyecto AURA es un RPG de combates por turnos 1 contra 1 en el que Paquito inte
 Proyecto realizado con fines académicos en JavaScript y Phaser. La versión web incluye el videojuego, su presentación, el manual del jugador ilustrado y los créditos.
 
 ---
+## Documentación del proyecto
+
+- [Arquitectura del videojuego](architecture.md)
+- [Dirección artística y recursos utilizados](assets.md)
+- [Game Design Document](#game-design-document--proyecto-aura)
+
+---
+
+## Modo de pruebas (Debug)
+
+El videojuego dispone de un modo de depuración desarrollado
+para facilitar las pruebas de las distintas mecánicas de combate.
+
+Para activarlo, basta con añadir `?debug=1` al final de la URL
+del videojuego.
+
+[**Acceder a AURA en modo Debug**](https://javimuno.github.io/PVLI-26-27/?debug=1)
+
+Una vez dentro de un combate, aparecerá el botón de Debug,
+desde el que podremos controlar diferentes parámetros y
+forzar situaciones concretas para comprobar el funcionamiento
+de las mecánicas.
+
+Por defecto, este modo permanece desactivado para no interferir
+con la experiencia normal del jugador.
+
+---
+
 
 # Game Design Document — Proyecto AURA
 
