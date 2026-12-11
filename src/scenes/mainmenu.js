@@ -72,7 +72,7 @@ export default class MainMenu extends Phaser.Scene {
         this.button.setDisplaySize(250, 78);
 
         this.button.on('pointerdown', pointer => {
-            this.scene.start('minimap', { progress: 2});
+            this.scene.start('minimap', { progress: 0});
         })
 
         //Texto informativo
